@@ -314,7 +314,7 @@ function homeHtml() {
   if (m.tab === 'look') return `<div class="wrap">${tabs}<h1>What should we look inside?</h1><p class="sub">Open a target and ask questions about it. Nothing is built.</p>
     <div class="card"><label class="f">A website address, an app file or a game folder</label><input class="in" id="lookin" value="calculator.exe"><div class="row" style="margin-top:14px"><button class="btn pri" id="lookgo">${ico('eye')} Open and ask</button><span class="hint">${S.deep ? 'Deep mode is on: code and files may be read.' : 'Clean room: only what you can see.'}</span></div></div></div>`;
   const o = (k, i, t) => `<button class="opt ${m.type===k?'on':''}" data-type="${k}">${ico(i)}<span>${t}</span><span class="ck">${ico('check')}</span></button>`;
-  return `<div class="wrap">${tabs}<h1>What do you want to make?</h1><p class="sub">Choose what to recreate, say what you want, then press Start.</p>
+  return `<div class="wrap">${tabs}<h1>What do you want to make?</h1><p class="sub">Choose what to recreate. What you want is said in the Altair chat.</p>
   <div class="card">
     <div class="step"><span class="num">1</span> What do you want to recreate?</div>
     <div class="opts">${o('web','globe','A website')}${o('app','app','An app')}${o('game','game','A game')}${o('none','spark','Nothing, start fresh')}</div>
@@ -326,14 +326,7 @@ function homeHtml() {
       <button class="opt ${m.privacy==='clean'?'on':''}" data-priv="clean">${ico('shield')}<span><b>Clean room</b><small>Nothing inside it is read; Orochi Labs works from what you can see. Your version gets its own art.</small></span><span class="ck">${ico('check')}</span></button>
       <button class="opt ${m.privacy==='deep'?'on':''}" data-priv="deep">${ico('flask')}<span><b>Deep</b><small>Orochi Labs reads its code and files with every tool it has. For your private use.</small></span><span class="ck">${ico('check')}</span></button>
     </div>
-    <div class="step" style="margin-top:20px"><span class="num">2</span> Say what you want</div>
-    <textarea class="in" id="req" placeholder="Describe what to make">${esc(m.req)}</textarea>
-    <div class="hint" style="margin:6px 0 14px">Enter to send &middot; Shift+Enter for a new line</div>
-    <div class="row"><span class="dim" style="color:var(--dim)">Built by</span>
-      <select class="in" id="builder" style="width:auto"><option>Automatic (Claude Code)</option><option>Codex</option><option>GitHub Copilot</option><option>API key (Anthropic)</option></select>
-      <span style="flex:1"></span><button class="btn pri" id="start">${ico('spark')} Start</button></div>
-    <p class="hint" style="margin-top:14px">${ico('folder')} Saved in a new folder in ${esc(m.folder)} &middot; <a class="lnk" id="choosef">Choose a folder...</a></p>
-    <div class="row" style="margin-top:10px;padding-top:12px;border-top:1px solid var(--line)"><span class="faces">${S.bots.filter(b=>b.on).map(b=>`<img src="${AV[b.id]||''}" alt="">`).join('')}</span><span class="hint">The Labs team will do it: ${S.bots.filter(b=>b.on).map(b=>`${b.name} (${b.phase})`).join(', ')}. <a class="lnk" data-go="labs">Change the team</a></span></div>
+    <div class="row" style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line)"><span class="faces">${S.bots.filter(b=>b.on).map(b=>`<img src="${AV[b.id]||''}" alt="">`).join('')}</span><span class="hint">The Labs team will do it: ${S.bots.filter(b=>b.on).map(b=>`${b.name} (${b.phase})`).join(', ')}. <a class="lnk" data-go="labs">Change the team</a></span></div>
   </div></div>`;
 }
 
