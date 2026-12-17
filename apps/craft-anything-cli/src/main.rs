@@ -215,6 +215,9 @@ fn usage(msg: &str) -> u8 {
 /// run was started in instead ([`craft_anything_engine::cli_run_mode`]), so it can't leave Clean
 /// room with `--deep`.
 pub fn make_engine(project: Option<&Path>, deep_for_run: Option<bool>) -> Result<Arc<Engine>, ToolError> {
+    // No --project: work in the project the open window works in, so both see the same evidence.
+    let from_window = if project.is_none() { craft_anything_engine::settings::window_project() } else { None };
+    let project = project.or(from_window.as_deref());
     craft_anything_platform::sync::start_watchdog(craft_anything_engine::settings::config_dir().join("logs"));
     let mut session = Session::new(Settings::load());
     let mode = craft_anything_engine::cli_run_mode(std::env::var_os(craft_anything_engine::AGENT_ENV).as_deref(), deep_for_run);

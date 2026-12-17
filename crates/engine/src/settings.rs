@@ -685,6 +685,16 @@ pub fn labs_setup() -> LabsSetup {
     altair_file("labs-setup.json").and_then(|f| std::fs::read(f).ok()).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
 }
 
+/// The project folder the open window works in (`cli_project` of `labs-live.json`), when the window
+/// reported in the last 30 seconds. The CLI and the MCP server use it when no `--project` is given,
+/// so a coding agent and the window keep their evidence in the same place.
+pub fn window_project() -> Option<PathBuf> {
+    let v: serde_json::Value = serde_json::from_slice(&std::fs::read(altair_file("labs-live.json")?).ok()?).ok()?;
+    let at = v.get("at")?.as_u64()?;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as u64;
+    (now.saturating_sub(at) < 30_000).then(|| v.get("cli_project").and_then(|p| p.as_str()).map(PathBuf::from)).flatten()
+}
+
 /// What the running window shows now (`labs-live.json`), so the Labs bots in Altair can see the app.
 pub fn write_labs_live(json: &str) {
     if let Some(f) = altair_file("labs-live.json") {
@@ -1079,6 +1089,20 @@ auto_mode = true
     }
 
     use super::*;
+
+    #[test]
+    fn the_cli_follows_the_open_window_only_while_it_reports() {
+        let dir = std::env::temp_dir().join(format!("orochi-live-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        use_altair_dir(dir.clone());
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+        let write = |at: u64| std::fs::write(dir.join("labs-live.json"), format!(r#"{{"at":{at},"cli_project":"/w/investigation.cany"}}"#)).unwrap();
+        write(now);
+        assert_eq!(window_project(), Some(PathBuf::from("/w/investigation.cany")));
+        write(now - 60_000);
+        assert_eq!(window_project(), None, "a window that stopped reporting is not followed");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn only_configured_finds_no_engine_from_this_computer_but_keeps_the_ones_set() {

@@ -42,6 +42,8 @@ pub fn publish(app: &CraftApp, ctx: &egui::Context) {
         "projects_dir": app.settings.projects_dir().display().to_string(),
         "projects": projects,
         "on_project_screen": app.state.screen == Screen::Project,
+        // The open project's evidence folder: the CLI and MCP of the Labs bots default to it.
+        "cli_project": app.workspace.as_ref().map(|w| w.investigation_dir().display().to_string()),
     });
     let text = body.to_string();
     // Changed: write now. Unchanged: write again only when the beat is due, so Altair sees it is alive.
