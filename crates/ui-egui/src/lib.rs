@@ -3018,7 +3018,8 @@ impl eframe::App for CraftApp {
         #[cfg(target_os = "macos")]
         menu::feed(self, ctx, raw_input);
         #[cfg(not(target_os = "macos"))]
-        let _ = (ctx, raw_input);
+        let _ = ctx;
+        paste::ctrl_v_fallback(&mut raw_input.events, || arboard::Clipboard::new().and_then(|mut c| c.get_text()).ok());
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {

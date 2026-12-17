@@ -116,8 +116,33 @@ fn attachable(files: Vec<PathBuf>) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
+/// Ctrl+V pressed but no text paste came with it (egui-winit's clipboard read failed): paste the
+/// clipboard's text ourselves, so the shortcut works in every text box.
+pub(crate) fn ctrl_v_fallback(events: &mut Vec<egui::Event>, clipboard: impl Fn() -> Option<String>) {
+    let pressed = events.iter().any(|e| matches!(e, egui::Event::Key { key: egui::Key::V, pressed: true, modifiers, .. } if modifiers.command));
+    if pressed
+        && !events.iter().any(|e| matches!(e, egui::Event::Paste(_)))
+        && let Some(text) = clipboard().map(|t| t.replace("\r\n", "\n")).filter(|t| !t.is_empty())
+    {
+        events.push(egui::Event::Paste(text));
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn ctrl_v_without_paste_reads_the_clipboard_once() {
+        let v = egui::Event::Key { key: egui::Key::V, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::COMMAND };
+        let mut events = vec![v.clone()];
+        super::ctrl_v_fallback(&mut events, || Some("https://a.b".into()));
+        assert!(matches!(events.last(), Some(egui::Event::Paste(t)) if t == "https://a.b"));
+        super::ctrl_v_fallback(&mut events, || Some("again".into()));
+        assert_eq!(events.len(), 2, "already pasted: no second paste");
+        let mut plain = vec![key_with(egui::Key::V, true, NONE)];
+        super::ctrl_v_fallback(&mut plain, || Some("x".into()));
+        assert_eq!(plain.len(), 1, "a bare v is typing");
+    }
+
     use super::*;
     use egui_kittest::kittest::Queryable as _;
 

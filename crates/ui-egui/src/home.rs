@@ -191,6 +191,11 @@ pub fn modals(app: &mut CraftApp, ctx: &egui::Context) {
                                     );
                                     close = true;
                                 }
+                                if widgets::secondary(ui, None, "Paste").clicked()
+                                    && let Ok(text) = arboard::Clipboard::new().and_then(|mut c| c.get_text())
+                                {
+                                    app.state.url_input = text.trim().to_string();
+                                }
                                 if widgets::secondary(ui, None, "Cancel").clicked() {
                                     close = true;
                                 }
