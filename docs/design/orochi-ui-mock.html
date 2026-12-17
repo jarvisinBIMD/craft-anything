@@ -319,7 +319,7 @@ function homeHtml() {
     <div class="step"><span class="num">1</span> What do you want to recreate?</div>
     <div class="opts">${o('web','globe','A website')}${o('app','app','An app')}${o('game','game','A game')}${o('none','spark','Nothing, start fresh')}</div>
     ${m.type === 'web' ? `<label class="f">Type the website's address:</label><input class="in" id="url" value="${esc(m.url)}" style="max-width:520px">` : ''}
-    ${m.type === 'app' ? `<label class="f">Choose the app's file or folder:</label><div class="row"><input class="in" id="url" placeholder="C:\\Program Files\\App\\app.exe" value="${esc(m.url)}" style="max-width:420px"><button class="btn" id="pick">${ico('folder')} Browse</button></div>` : ''}
+    ${m.type === 'app' ? `<label class="f">Choose the path of the app or add-in:</label><div class="row"><input class="in" id="url" placeholder="C:\\ProgramData\\Autodesk\\Revit\\Addins\\2024\\MyAddin" value="${esc(m.url)}" style="max-width:520px"><button class="btn" id="pick">${ico('folder')} Browse</button></div><p class="hint">A folder or a file. It does not have to be an .exe (for example a Revit add-in folder with its .addin and .dll files).</p>` : ''}
     ${m.type === 'game' ? `<label class="f">Choose the game's folder:</label><div class="row"><input class="in" id="url" placeholder="D:\\Games\\Snake" value="${esc(m.url)}" style="max-width:420px"><button class="btn" id="pick">${ico('folder')} Browse</button></div><p class="hint">Rebuilds can target Unity, Unreal, Godot or plain Rust.</p>` : ''}
     <label class="f" style="margin-top:16px">How closely may Orochi Labs look at it? <span class="hint">For everything you make, like the switch in the title bar.</span></label>
     <div class="opts two">
@@ -504,7 +504,7 @@ function wire() {
     const r = $('#req'); if (r) { r.oninput = () => (S.make.req = r.value); r.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); newProject(); } }; }
     const bd = $('#builder'); if (bd) { bd.value = S.make.builder; bd.onchange = () => (S.make.builder = bd.value); }
     const st = $('#start'); if (st) st.onclick = newProject;
-    const pk = $('#pick'); if (pk) pk.onclick = () => { S.make.url = S.make.type === 'game' ? 'D:\\Games\\Snake' : 'C:\\Program Files\\Calc\\calc.exe'; render(); };
+    const pk = $('#pick'); if (pk) pk.onclick = () => { S.make.url = S.make.type === 'game' ? 'D:\\Games\\Snake' : 'C:\\ProgramData\\Autodesk\\Revit\\Addins\\2024\\MyAddin'; render(); };
     const cf = $('#choosef'); if (cf) cf.onclick = () => { const v = prompt('Folder', S.make.folder); if (v) { S.make.folder = v; render(); } };
     const lg = $('#lookgo'); if (lg) lg.onclick = () => { S.askTarget = $('#lookin').value; S.ask = []; nav('ask'); };
   }
