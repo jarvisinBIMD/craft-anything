@@ -209,6 +209,7 @@ const ICON = {
   clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
+  download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   refresh:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
   braces:'<path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/>',
@@ -436,10 +437,9 @@ function benchHtml() {
 /* ---------- settings ---------- */
 /* ---------- settings (mirrors every row of the real Settings dialog; AI tab lives in Altair) ---------- */
 const SD = { mode: 'simple', existing: 'Ask each time', theme: 'dark', lang: 'System', scale: 100, renderer: 'Automatic (recommended)', raw: false, upd: true,
-  ctx: 'clean', jmem: '4 GB', ghidraDir: '', java: '', goodEnough: 90, rounds: 5, pages: 10, match: true, matchPct: 80, a11y: true, parallel: 2, cmdMin: 20,
-  limitOn: false, limit: 20, cardFirst: true, pinned: '2 GB', artBudget: 5, imgModel: 'Local ComfyUI', comfyAddr: '', comfyCkpt: '', comfyWf: '',
+  ctx: 'clean', jmode: 'auto', jgb: 8, ghidraDir: '', java: '', goodEnough: 90, rounds: 6, pages: 4, match: false, matchPct: 80, a11y: false, parallel: 2, cmdMin: 120, limitOn: true, limit: 10, cardFirst: true, artBudget: 5, imgModel: 'Nano Banana Pro · about $0.15 a picture', comfyAddr: '', comfyCkpt: '', comfyWf: '',
   askRun: true, auto: false, questions: 'ask', runStudy: false };
-const SETTABS = [['general','General'],['engines','Engines'],['builds','Builds'],['plugins','Plugins'],['safety','Safety'],['labs','Labs team'],['about','About']];
+const SETTABS = [['general','General'],['ai','AI'],['engines','Engines'],['builds','Builds'],['plugins','Plugins'],['safety','Safety'],['labs','Labs team'],['about','About']];
 const sv = k => (S.sw && k in S.sw) ? S.sw[k] : SD[k];
 function settingsHtml() {
   S.sw = S.sw || {};
@@ -457,60 +457,63 @@ function settingsHtml() {
     ${row('Project folder', 'Same as the project open in Altair, and the one new projects go in. Change it by switching the project in Altair.', `<span class="chip acc">From Altair</span><span class="mono">${esc(S.altProject)}</span><button class="btn sm" id="chfolder">Switch in Altair</button>`)}
     ${row('Also list projects from', 'Folders of projects, and projects started in a folder you picked. Removing one only takes it off the list.', `<button class="btn sm" data-toast="Opens the folder picker (mock)">${ico('plus')} Add a folder&hellip;</button>`)}
     ${(S.extra = S.extra || ['D:/6. GitHub/antares-hub']).map((f, i) => `<div class="row" style="padding:6px 0 6px 16px">${ico('folder')}<span class="mono" style="flex:1">${esc(f)}</span><button class="ibtn" data-xdel="${i}" title="Stop listing ${esc(f)}">&times;</button></div>`).join('')}
-    ${row('When a folder you pick has files', 'Whether they\'re the app to edit in place, or material the app starts from beside them.', sel('existing', ['Ask each time','Edit the app in place','Start from them, beside them']))}
+    ${row('When a folder you pick has files', 'Whether they\'re the app to edit in place, or material the app starts from beside them.', sel('existing', ['Ask each time','Edit them in place','Start from them']))}
     ${row('Theme', '', seg('theme', [['system','System'],['dark','Studio'],['light','Studio Light']]))}
-    ${row('Language', '', sel('lang', ['System','English','Tiếng Việt','日本語','Deutsch','Español','Français','Português','中文','한국어']))}
+    ${row('Language', '', sel('lang', ['System','English','Deutsch','ქართული','Français','Italiano','日本語','简体中文','繁體中文','Русский','한국어','Čeština','Español','Tiếng Việt','Português (Brasil)','Türkçe','ไทย','Eesti']))}
     ${row('UI scale', '', `<input type="range" data-in="scale" min="50" max="200" step="10" value="${sv('scale')}" style="accent-color:var(--accent)"><span class="mono" id="scaleval">${sv('scale')}%</span><button class="btn sm" id="scalereset">${ico('refresh')} Reset UI scale</button>`)}
-    ${row('Draw the window with', 'Takes effect the next time Orochi Labs starts. Change this only if the window flickers, stays blank or keeps the processor busy while idle.', sel('renderer', ['Automatic (recommended)','Hardware (GPU)','Software']))}
+    ${row('Draw the window with', 'Takes effect the next time Orochi Labs starts. Change this only if the window flickers, stays blank or keeps the processor busy while idle.', sel('renderer', ['Automatic (recommended)','DirectX 12','Windows\' software renderer','Vulkan','OpenGL']))}
     ${row('Raw agent stream', 'Adds a Raw tab to the Advanced console: everything each AI is sent and sends back, as it happens, with secrets hidden. It\'s kept in memory on this computer and never sent anywhere.', sw('raw'))}
     ${row('Check for a new version', 'When the app opens, check quietly for a newer Orochi Labs and say so on Home. The check reads the fork\'s GitHub releases; GitHub can see your public IP address and other connection metadata.', `<button class="btn sm" id="chk">Check now</button>${sw('upd')}`)}
     ${row('Show the welcome again', 'Runs the first-run steps next time.', `<button class="btn sm" data-toast="The first-run steps will show next time">${ico('refresh')} Reset</button>`)}
     ${foot('The AI (bots, models, keys) is set up in Altair, not here.')}`;
+  if (T === 'ai') body = `<h2>AI</h2>${foot('Your brains are the bots of the Labs team. Bots, models and keys are set up in Altair (Konoha), not here.')}${cap('Your brains')}
+    <div class="d" style="margin-bottom:8px">Builder for a new run: Kidomaru</div>
+    ${S.bots.map(b => `<div class="srow"><div class="row">${AV[b.id]?`<img class="face" style="margin:0;width:34px;height:34px" src="${AV[b.id]}" alt="">`:''}<div><b>${b.name}</b><div class="d">${b.role} &middot; Claude &middot; Subscription sign-in</div></div></div><div class="row">${b.id==='orochimaru'?'<span class="chip acc">Chat AI</span>':''}<button class="btn sm" id="inaltair-${b.id}" data-toast="Opens Altair > Konoha > this bot (mock)">Edit in Altair</button></div></div>`).join('')}`;
   if (T === 'engines') body = `<h2>Engines</h2>
     ${row('Clean room / Deep', 'Clean room never reads the original\'s code, files or page source: it works from what you can see. Deep reads them with every tool, and with Ghidra when it\'s installed. Every finding records which was used.', seg('ctx', [['clean','Clean room'],['deep','Deep']]))}
-    ${row('Ghidra', 'Adds its decompiler to Deep mode. Orochi Labs can download and set it up for you.', `<span class="chip">Not installed</span><button class="btn sm" data-toast="Downloading Ghidra... (mock)">Install</button>`)}
-    ${row('Memory for Ghidra', 'More memory makes Ghidra\'s first look at a big program faster; leave some for the rest of the computer. Used from the next time Ghidra starts.', sel('jmem', ['1 GB','2 GB','4 GB','8 GB','16 GB']))}
-    ${foot('This computer has 16 GB. 4 GB is a good start.')}
+    ${row('Ghidra', 'Adds its decompiler to Deep mode. Orochi Labs can download and set it up for you.', `<span class="chip" style="color:var(--warn,#e5b34a)">Not installed</span><button class="btn sm" data-toast="Downloading Ghidra... (mock)">${ico('download')} Get Ghidra</button>`)}
+    ${row('Memory for Ghidra', 'More memory makes Ghidra\'s first look at a big program faster; leave some for the rest of the computer. Used from the next time Ghidra starts.', seg('jmode', [['auto','Automatic'],['custom','Custom']]) + (sv('jmode')==='custom' ? `<input type="range" data-in="jgb" min="1" max="31" value="${sv('jgb')}" style="accent-color:var(--accent)"><span class="mono" id="jgbv">${sv('jgb')} GB</span>` : '<span class="hint">Half of this computer\'s memory, up to 31 GB.</span>'))}
+    ${foot('4 GB for programs up to 50 MB, 8 GB up to 200 MB, 16 GB up to 1 GB, 24 GB for bigger ones.')}
     ${row('Ghidra folder', 'Leave empty to use the one Orochi Labs sets up.', path('ghidraDir', 'managed'))}
     ${row('Java runtime', 'Only for Ghidra. Empty = managed.', path('java', 'managed'))}
     ${cap('Game engines')}${foot('Recreated games are built with the original\'s own engine when it\'s here (Unity, Unreal or Godot), else Unity, and Rust as the last resort.')}
-    ${[['Unity Hub','Not installed'],['Unreal Engine (Epic Games Launcher)','Not installed'],['Godot','Not installed']].map(g => row(g[0], '', `<span class="chip">${g[1]}</span><button class="btn sm" data-toast="Opens the installer app (mock)">Open the installer app</button>`)).join('')}
+    ${[['Unity','Unity Hub'],['Unreal Engine','the Epic Games Launcher'],['Godot','Godot'],['Rust','Rust']].map(g => `<div class="srow"><div><b>${g[0]}</b><div class="d">${g[0]==='Godot' ? 'Checked against Godot\'s official checksums before it\'s used.' : 'Needs ' + g[1] + '.'}</div></div><div class="row"><span class="chip" style="color:var(--warn,#e5b34a)">Not here</span><button class="btn sm" data-toast="${g[0]==='Unity'||g[0]==='Unreal Engine' ? 'Opens the installer app (mock)' : 'Downloading ' + g[0] + '... (mock)'}">${ico('download')} Get ${g[0]}</button></div></div>`).join('')}
     ${cap('Your own tool installs (optional)')}${foot('Leave a path empty to use the managed install. We never need environment variables.')}
-    ${[['Ghidra','t1'],['Android platform tools (adb)','t2'],['JADX','t3'],['Apktool','t4'],['a Chromium-based browser','t5'],['Java runtime','t6'],['Rizin','t7'],['Vineflower','t8']].map(t => row(t[0], '', `<input class="in mono" data-in="${t[1]}" value="${esc(sv(t[1])||'')}" placeholder="managed" style="width:240px">`)).join('')}`;
+    ${[['Ghidra','Deep mode: richer decompiled code','t1'],['Android platform tools (adb)','Android devices: apps, logs, screenshots','t2'],['JADX','Decompiling Android apps to Java (needs Java)','t3'],['Apktool','Decoding Android resources (needs Java)','t4'],['a Chromium-based browser','Studying websites in a live browser','t5'],['Java runtime','Runs Ghidra, JADX and Apktool','t6'],['Rizin','Disassembly (a second opinion)','t7'],['Vineflower','Decompiling Java classes and JARs (needs Java)','t8']].map(t => row(t[0], t[1], `<input class="in mono" data-in="${t[2]}" value="${esc(sv(t[2])||'')}" placeholder="managed" style="width:240px">`)).join('')}`;
   if (T === 'builds') body = `<h2>Builds</h2>
     ${row('Good enough', 'How alike a rebuild must look to the original before refining stops.', num('goodEnough', '', '%', 50, 100))}
     ${row('Refining rounds', 'At most this many rounds of fixes after the first build.', num('rounds', '', '', 0, 20))}
-    ${row('Website pages', 'Other pages of a website studied and compared besides the one you gave.', num('pages', '', '', 0, 50))}
+    ${row('Website pages', 'Other pages of a website studied and compared besides the one you gave.', num('pages', '', '', 0, 12))}
     ${row('Match my pictures', 'Apps and games: keep refining until they look this alike to your pictures. Off, the likeness is only reported.', `${sv('match') ? num('matchPct', '', '%', 30, 100) : ''}${sw('match')}`)}
     ${row('Accessibility floor', 'Websites: every page must give its controls a name, its pictures an alt attribute and say its language, even where the original doesn\'t. A floor, not an accessibility audit.', sw('a11y'))}
     ${row('Builds at once', 'How many projects may build at the same time. More wait their turn.', num('parallel', '', '', 1, 8))}
     ${row('Command time limit', 'A builder\'s command that asks for no time limit stops after 20 minutes, or this limit if it is lower; it may ask for up to this, at most 8 hours (480 minutes). New and existing projects use it unless the project sets its own.', num('cmdMin', '', ' min', 1, 480))}
     ${row('Spending limit for new projects', 'A build stops and asks once API keys were billed this much for it. Only builds billed to an API key count. A coding agent on an API key is checked between its turns, so one turn may go over; one run over SSH isn\'t checked. Each project keeps its own limit.', `${sv('limitOn') ? num('limit', '$', '', 0, 10000) : '<span class="hint">No limit</span>'}${sw('limitOn')}`)}
     ${row('Show the limits before a new project\'s first build', 'A card names the limits a new project will use, and its build starts when you pick Start. Off, the build\'s feed names them instead.', sw('cardFirst'))}
-    ${row('Pinned builds', 'Size', sel('pinned', ['500 MB','1 GB','2 GB','5 GB','10 GB']))}
+    ${row('Pinned builds', 'Size', '<span class="mono">412 MB</span>')}
     ${cap('Generated art (games)')}
     ${row('Budget for a new project', 'What a new game may spend on generated pictures and 3D models before you\'re asked. Each project keeps its own.', num('artBudget', '$', '', 0, 10000))}
-    ${row('Picture model', 'What pictures and textures are made with.', sel('imgModel', ['Local ComfyUI','Flux Schnell · about $0.003 a picture','Flux Pro · about $0.05 a picture','Your own server · on your server']))}
-    ${cap('ComfyUI (your own server)')}
+    ${row('Picture model', 'What pictures and textures are made with.', sel('imgModel', ['Nano Banana Pro · about $0.15 a picture','ComfyUI · on your server']))}
+    ${sv('imgModel').startsWith('ComfyUI') ? `${cap('ComfyUI (your own server)')}
     ${row('Address', '', `<input class="in mono" data-in="comfyAddr" value="${esc(sv('comfyAddr'))}" placeholder="e.g. http://192.168.1.20:8188" style="width:260px"><button class="btn sm" data-toast="Connected to ComfyUI (mock)">Test</button>`)}
-    ${row('Checkpoint', '', `<input class="in mono" data-in="comfyCkpt" value="${esc(sv('comfyCkpt'))}" placeholder="sd_xl_base_1.0.safetensors" style="width:260px">`)}
-    ${row('Workflow', '', `<input class="in mono" data-in="comfyWf" value="${esc(sv('comfyWf'))}" placeholder="workflow.json" style="width:260px"><button class="btn sm" data-toast="Opens the file picker (mock)">${ico('folder')} Choose&hellip;</button>`)}`;
+    ${row('Checkpoint', '', `<input class="in mono" data-in="comfyCkpt" value="${esc(sv('comfyCkpt'))}" placeholder="Checkpoint, from Test or typed" style="width:260px">`)}
+    ${row('Workflow', '', `<input class="in mono" data-in="comfyWf" value="${esc(sv('comfyWf'))}" placeholder="API-format workflow JSON, optional" style="width:260px"><button class="btn sm" data-toast="Opens the file picker (mock)">${ico('folder')} Choose&hellip;</button>`)}${foot('No key needed; pictures are made on your server.')}` : ''}`;
   if (T === 'plugins') { S.plugins = S.plugins || [{ id: 'filesystem', kind: 'MCP', place: 'npx @modelcontextprotocol/server-filesystem', tools: 11, on: true }, { id: 'fetch', kind: 'MCP', place: 'uvx mcp-server-fetch', tools: 1, on: false }];
     body = `<h2>Plugins</h2>${foot('Plugins add tools Orochi Labs offers as its own: MCP servers (a command or an address; read their tools after adding) or WebAssembly components (a .wasm file, which can\'t touch your files or the network).')}
     ${S.plugins.length ? S.plugins.map((p, i) => row(`${p.id} <span class="chip">${p.kind}</span>`, `<span class="mono">${esc(p.place)}</span> &middot; ${p.tools} tools<div style="color:var(--warn,#e5b34a);font-size:12px">Plugins added here always ask before each call.</div>`, `<button class="ibtn" data-pr="${i}" title="Read its tools">${ico('refresh')}</button><button class="ibtn" data-pd="${i}" title="Remove">&times;</button><span class="switch ${p.on?'on':''}" data-pon="${i}" style="cursor:pointer"></span>`)).join('') : '<div class="d">No plugins yet.</div>'}
     ${foot('Turning a plugin on or off takes effect from the next start.')}
     ${cap('Add a plugin')}
-    <div class="row" style="flex-wrap:wrap;gap:8px"><input class="in" id="pid" placeholder="Plugin id" style="width:140px"><input class="in mono" id="pplace" placeholder="Command or address (or a .wasm file)" style="width:280px"><input class="in mono" id="pargs" placeholder='Arguments, e.g. ["--port", "8080"]' style="width:220px"></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><input class="in" id="pid" placeholder="id, e.g. docs" style="width:140px"><input class="in mono" id="pplace" placeholder="command, https:// address or .wasm file" style="width:280px"><input class="in mono" id="pargs" placeholder="arguments (optional)" style="width:220px"></div>
     ${foot('Arguments in square brackets must be a list of quoted words, like ["--port", "8080"]. Or leave out the brackets and separate them with spaces.')}
     <div class="row"><button class="btn" id="padd">${ico('plus')} Add</button><button class="btn" id="ptest" title="Starts it and reads its tools, without adding it.">Test</button></div>`; }
-  if (T === 'safety') { S.allowed = S.allowed || [{ p: 'D:/3. Vibe BIM', t: ['Run code from a target'] }];
+  if (T === 'safety') { S.allowed = S.allowed || ['run_target_code'];
     body = `<h2>Safety</h2>
     ${row('Ask before running anything', 'Tools that run code from a target or change a phone always ask first, unless you allowed them for a project.', sw('askRun'))}
     ${sv('askRun') ? '' : '<div class="d" style="color:var(--warn,#e5b34a)">Tools may now run code from what you open without asking. Turn this back on unless you\'re sure.</div>'}
     ${row('Auto mode', 'Builds keep going without stopping to ask you before an action. The builder still never deletes outside its project, changes system settings or publishes anything, and stays within each project\'s asset budget.', sw('auto'))}
     ${row('The builder\'s questions', 'When the builder needs a choice made: show it to you and wait, or let it decide and say what it chose. Each project can choose for itself under its prompt box.', seg('questions', [['ask','Ask me'],['decide','Decide yourself']]))}
     ${row('Study apps by running them', 'When you rebuild an app or game, start it once to picture its window and compare the rebuild with it. It runs that program.', sw('runStudy'))}
-    ${S.allowed.length ? S.allowed.map((a, i) => `${cap('Allowed in ' + esc(a.p))}${a.t.map(t => `<div class="srow"><b>${t}</b><button class="btn sm" data-ald="${i}">Remove</button></div>`).join('')}`).join('') : `${cap('Allowed in projects')}<div class="d">Nothing allowed yet.</div>`}`; }
+    ${cap('Allowed in ' + esc(S.altProject))}${S.allowed.length ? S.allowed.map(t => `<div class="mono" style="padding:4px 0">${t}</div>`).join('') : '<div class="d">Nothing allowed yet.</div>'}`; }
   if (T === 'labs') body = `<h2>Labs team</h2><p class="d" style="color:var(--dim)">These bots work Orochi Labs jobs. Assignments come from Altair (Konoha); the Hokage can move them.</p>${S.bots.map(b=>`<div class="srow"><div class="row">${AV[b.id]?`<img class="face" style="margin:0;width:34px;height:34px" src="${AV[b.id]}" alt="">`:''}<div><b>${b.name}</b><div class="d">${b.role} &middot; ${b.phase}</div></div></div><span class="switch ${b.on?'on':''}" data-sw="bot:${b.id}" style="cursor:pointer"></span></div>`).join('')}`;
   if (T === 'about') body = `<h2>About</h2><div class="row" style="margin:14px 0"><img src="${LOGO}" style="width:56px;height:56px;border-radius:14px"><div><b style="font-size:18px">Orochi Labs</b><div class="d">Study how software works, then craft your own.</div></div></div>
     <div class="row"><span class="mono">Version 0.7.0 (fork)</span><button class="ibtn" data-toast="Version copied" title="Copy the version">${ico('copy')}</button></div>
@@ -597,12 +600,11 @@ function wire() {
     document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { S.setTab = b.dataset.st; render(); });
     document.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const k = b.dataset.sw; if (k.startsWith('bot:')) { const bt = S.bots.find(x => x.id === k.slice(4)); bt.on = !bt.on; } else { S.sw[k] = !sv(k); } render(); });
     document.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.sg.split('|'); S.sw[k] = v; if (k === 'theme') S.theme = v; if (k === 'ctx') { S.deep = v === 'deep'; } render(); });
-    document.querySelectorAll('[data-in]').forEach(i => i.onchange = () => { S.sw[i.dataset.in] = i.type === 'number' || i.type === 'range' ? +i.value : i.value; if (i.dataset.in === 'scale') $('#scaleval').textContent = i.value + '%'; });
-    document.querySelectorAll('[data-in][type=range]').forEach(i => i.oninput = () => { $('#scaleval').textContent = i.value + '%'; });
+    document.querySelectorAll('[data-in]').forEach(i => i.onchange = () => { S.sw[i.dataset.in] = i.type === 'number' || i.type === 'range' ? +i.value : i.value; if (i.dataset.in === 'scale') $('#scaleval').textContent = i.value + '%'; if (i.dataset.in === 'imgModel') render(); });
+    document.querySelectorAll('[data-in][type=range]').forEach(i => i.oninput = () => { const e = i.dataset.in === 'jgb' ? $('#jgbv') : $('#scaleval'); e.textContent = i.value + (i.dataset.in === 'jgb' ? ' GB' : '%'); });
     document.querySelectorAll('[data-toast]').forEach(b => b.onclick = () => toast(b.dataset.toast));
     document.querySelectorAll('[data-xdel]').forEach(b => b.onclick = () => { S.extra.splice(+b.dataset.xdel, 1); render(); });
-    document.querySelectorAll('[data-ald]').forEach(b => b.onclick = () => { S.allowed.splice(+b.dataset.ald, 1); render(); });
-    document.querySelectorAll('[data-pon]').forEach(b => b.onclick = () => { const p = S.plugins[+b.dataset.pon]; p.on = !p.on; toast('Takes effect from the next start'); render(); });
+        document.querySelectorAll('[data-pon]').forEach(b => b.onclick = () => { const p = S.plugins[+b.dataset.pon]; p.on = !p.on; toast('Takes effect from the next start'); render(); });
     document.querySelectorAll('[data-pd]').forEach(b => b.onclick = () => { S.plugins.splice(+b.dataset.pd, 1); render(); });
     document.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => toast('Read its tools: ' + S.plugins[+b.dataset.pr].tools + ' found'));
     const pa = $('#padd'); if (pa) pa.onclick = () => { const id = $('#pid').value.trim(), pl = $('#pplace').value.trim(); if (!id || !pl) return toast('Give it an id and a command or address'); S.plugins.push({ id, kind: /\.wasm$/i.test(pl) ? 'WASM' : 'MCP', place: pl, tools: 0, on: true }); render(); };
