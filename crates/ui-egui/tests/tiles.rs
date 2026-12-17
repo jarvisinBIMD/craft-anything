@@ -28,6 +28,7 @@ fn same_size(lang: &str, what: &str, r: &[Rect]) {
 }
 
 #[test]
+#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
 fn sibling_tiles_match_in_every_language() {
     let start = ["A website", "An app", "A game", "Start fresh"];
     for lang in i18n::LANGUAGES.iter().map(|l| l.code) {

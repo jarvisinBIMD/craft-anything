@@ -2670,7 +2670,7 @@ impl CraftApp {
             return;
         }
 
-        if self.beginner() || self.state.screen != Screen::Workbench {
+        if self.beginner() || self.state.screen != Screen::Workbench || self.state.settings_open {
             egui::Panel::left("app-sidebar")
                 .exact_size(sidebar::width(self, &ctx))
                 .resizable(false)
