@@ -511,7 +511,7 @@ fn restricted_mode_refuses_calling_turned_off_tools() {
             req(5, "tools/call", json!({"name": "plugins_add", "arguments": {}})),
             req(6, "tools/call", json!({"name": "engines_install", "arguments": {}})),
             req(7, "tools/call", json!({"name": "adb_device_show", "arguments": {}})),
-            req(8, "tools/call", json!({"name": "mcp__craft-anything__web_site_open", "arguments": {}})),
+            req(8, "tools/call", json!({"name": "mcp__orochi-labs__web_site_open", "arguments": {}})),
             req(9, "tools/call", json!({"name": "web-site-open", "arguments": {}})),
         ],
     );
@@ -583,7 +583,7 @@ fn restricted_web_opens_never_use_a_saved_sign_in() {
 
     let input: String = [
         req(1, "tools/call", json!({"name": "web_site_open", "arguments": {"url": "https://example.com", "signed_in": true}})),
-        req(2, "tools/call", json!({"name": "mcp__craft-anything__web_site_open", "arguments": {"url": "https://example.com", "signed_in": "yes"}})),
+        req(2, "tools/call", json!({"name": "mcp__orochi-labs__web_site_open", "arguments": {"url": "https://example.com", "signed_in": "yes"}})),
     ]
     .iter()
     .map(|l| format!("{l}\n"))

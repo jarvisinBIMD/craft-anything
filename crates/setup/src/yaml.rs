@@ -452,7 +452,7 @@ mod stream_regressions {
     #[test]
     fn multiple_yaml_documents_are_refused_before_editing() {
         for text in
-            ["model: first\n---\nmodel: second\n", "---\nmodel: first\n---\n", "mcp_servers:\n  craft-anything:\n    command: old\n---\nmodel: second\n"]
+            ["model: first\n---\nmodel: second\n", "---\nmodel: first\n---\n", "mcp_servers:\n  orochi-labs:\n    command: old\n---\nmodel: second\n"]
         {
             assert!(parse(text).is_err());
             assert!(set(text, "mcp_servers", "orochi-labs", &json!({"command":"c"})).is_err());
@@ -538,7 +538,7 @@ mod tests {
         assert!(!new.contains('\r'), "{new:?}");
         let mixed = "# top\r\nmodel: big\nmcp_servers:\r\n  other:\n    command: x\r\n";
         let new = set(mixed, "mcp_servers", "orochi-labs", &entry).unwrap();
-        assert!(new.starts_with("# top\r\nmodel: big\nmcp_servers:\r\n  other:\n    command: x\r\n  craft-anything:"), "{new:?}");
+        assert!(new.starts_with("# top\r\nmodel: big\nmcp_servers:\r\n  other:\n    command: x\r\n  orochi-labs:"), "{new:?}");
         assert_eq!(remove(&new, "mcp_servers", "orochi-labs").unwrap(), mixed);
     }
 }

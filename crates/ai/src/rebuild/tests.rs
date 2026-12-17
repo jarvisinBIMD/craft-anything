@@ -4800,7 +4800,7 @@ struct Decompiles {
 
 impl Conversation for Decompiles {
     fn send(&mut self, _text: &str) {
-        let tool = format!("mcp__craft-anything__{}", craft_anything_engine::tools::native_function::PSEUDOCODE_TOOL);
+        let tool = format!("mcp__orochi-labs__{}", craft_anything_engine::tools::native_function::PSEUDOCODE_TOOL);
         self.events = vec![
             AgentEvent::ToolStarted { call_id: "1".into(), tool, input: json!({"function": "entry"}) },
             AgentEvent::TextDelta { text: "Read it.".into() },

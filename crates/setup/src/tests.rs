@@ -83,9 +83,9 @@ fn full_setup_preserves_comments_backs_up_and_is_idempotent() {
     assert_eq!(read(h.join(".codex/config.toml.craft-anything.backup")), CODEX);
     assert!(!h.join(".cursor/mcp.json.craft-anything.backup").exists());
     // skill landed in the shared folder and Claude Code's own
-    assert!(h.join(".agents/skills/craft-anything/SKILL.md").exists());
-    assert!(h.join(".claude/skills/craft-anything/SKILL.md").exists());
-    assert!(h.join(".hermes/skills/craft-anything/SKILL.md").exists());
+    assert!(h.join(".agents/skills/orochi-labs/SKILL.md").exists());
+    assert!(h.join(".claude/skills/orochi-labs/SKILL.md").exists());
+    assert!(h.join(".hermes/skills/orochi-labs/SKILL.md").exists());
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;
@@ -123,7 +123,7 @@ fn full_setup_preserves_comments_backs_up_and_is_idempotent() {
     assert!(codex.contains("# theirs") && !codex.contains("orochi-labs-cli"));
     let hermes = read(h.join(".hermes/config.yaml"));
     assert_eq!(hermes, HERMES);
-    assert!(!h.join(".agents/skills/craft-anything/SKILL.md").exists());
+    assert!(!h.join(".agents/skills/orochi-labs/SKILL.md").exists());
     assert_eq!(uninstall(&fx.host).status, "nothing_to_remove");
 }
 
@@ -223,7 +223,7 @@ fn unknown_client_and_manual_client() {
 fn foreign_entry_with_our_name_is_replaced_but_not_uninstalled() {
     let fx = fixture();
     let cursor = fx.host.home.join(".cursor/mcp.json");
-    std::fs::write(&cursor, "{\"mcpServers\": {\"craft-anything\": {\"command\": \"npx\", \"args\": [\"something\"]}}}").unwrap();
+    std::fs::write(&cursor, "{\"mcpServers\": {\"orochi-labs\": {\"command\": \"npx\", \"args\": [\"something\"]}}}").unwrap();
     assert_eq!(uninstall(&fx.host).status, "nothing_to_remove");
     let p = plan(&fx.host, &req(&fx, &["cursor"])).unwrap();
     assert!(p.actions[0].reason.as_deref().unwrap_or_default().contains("replaced"));
@@ -240,7 +240,7 @@ fn setup_keeps_a_crlf_config_crlf_and_a_second_run_changes_nothing() {
     let after = read(&path);
     assert_eq!(after.matches('\n').count(), after.matches("\r\n").count(), "{after:?}");
     assert!(after.starts_with(&crlf), "the person's own lines are byte-identical: {after:?}");
-    assert!(after.contains("craft-anything:\r\n"), "{after:?}");
+    assert!(after.contains("orochi-labs:\r\n"), "{after:?}");
     assert_eq!(plan(&fx.host, &r).unwrap().change_count(), 0);
     // A second run leaves the file byte for byte as it was.
     apply(&plan(&fx.host, &r).unwrap());

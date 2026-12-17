@@ -31,10 +31,10 @@ fn painted_draft(h: &Harness<'static, CraftApp>, draft: &str) -> (egui::Rect, eg
 }
 
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
 fn make_and_ask_show_more_of_a_long_draft_in_a_taller_window() {
     let draft = ["A line of the draft."; 60].join("\n");
-    for ask in [false, true] {
+    // Home has no draft box now (what to make is said in the Altair chat): only Ask has one.
+    for ask in [true] {
         let visible_height = |height| {
             let text = draft.clone();
             let mut h = harness_sized(egui::vec2(1280.0, height), move || {
@@ -288,213 +288,23 @@ fn first_run_continue_is_reachable_at_the_smallest_window() {
 }
 
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn simple_title_bar_keeps_only_the_essentials() {
+fn the_title_bar_has_the_mode_switch_and_the_clean_room_switch() {
     let mut h = harness(|| demo::app(demo::engine(Mode::Beginner, true)));
     h.run_steps(3);
-    // The title bar has no mode switch in Simple mode: the only one is on Make, beside the ways in.
-    let door = h.get_by_label("Make my own version").rect().center().y;
-    for n in h.query_all_by_label("Advanced") {
-        assert!((n.rect().center().y - door).abs() < 4.0, "the mode switch lives in Settings and on Make in Simple mode");
-    }
-    h.get_by_label("Settings");
-    // The title bar's Clean room switch stays (Make's tiles have one too, further down).
+    // The Simple / Advanced switch and the Clean room switch are in the title bar, above the ways in.
+    let door = h.get_by_label("Make my own version").rect().top();
+    assert!(h.get_by_label("Advanced").rect().bottom() < door, "the mode switch is in the title bar");
     assert!(h.query_all_by_label("Clean room").any(|n| n.rect().bottom() < door), "the Clean room switch is in the title bar");
+    h.get_by_label("Settings");
 }
 
-/// "Extracted by" on Make: an original game in Deep mode offers the app's extractor there, among
-/// the AIs reached over their API that can start (a local server needs no key; a hosted AI without
-/// its key isn't offered), and picking one sets the same role as Settings → AI.
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn make_offers_the_ai_that_takes_a_games_files_out_in_deep_mode() {
-    use craft_anything_ai::{BackendConfig, BackendKind, Role};
-    use craft_anything_engine::workspace::TargetRef;
-    let d = tempfile::tempdir().unwrap();
-    let game = d.path().join("game");
-    std::fs::create_dir_all(&game).unwrap();
-    let app = move |deep: bool| {
-        let game = game.clone();
-        move || {
-            let mut a = demo::app(demo::engine(Mode::Beginner, true));
-            let local = BackendConfig {
-                name: "Local model".into(),
-                kind: BackendKind::OpenaiCompatible,
-                model: "qwen".into(),
-                base_url: Some("http://localhost:11434/v1".into()),
-                ssh_host: None,
-                enabled: true,
-            };
-            a.hub.add_backend(local, None).unwrap();
-            // A hosted AI added without a key (it may still find one in the environment).
-            let hosted = BackendConfig {
-                name: "Hosted".into(),
-                kind: BackendKind::Anthropic,
-                model: "claude-opus-5-5".into(),
-                base_url: None,
-                ssh_host: None,
-                enabled: true,
-            };
-            a.hub.add_backend(hosted, None).unwrap();
-            a.settings.deep_mode = deep;
-            a.state.make.target = TargetRef::Local { path: game };
-            a.state.make.game = true;
-            a.state.make.request = "Recreate this game".into();
-            a
-        }
-    };
-    // Clean room never takes anything out of the original: no such choice.
-    let mut h = harness_sized(egui::vec2(1280.0, 1300.0), app(false));
-    h.state_mut().refresh_backends();
-    assert!(wait(&mut h, |a| a.backends.iter().any(|b| b.name == "Local model")));
-    h.run_steps(3);
-    assert!(h.query_by_label("Extracted by").is_none(), "Clean room: nothing is taken out");
 
-    let mut h = harness_sized(egui::vec2(1280.0, 1300.0), app(true));
-    h.state_mut().refresh_backends();
-    assert!(wait(&mut h, |a| a.backends.iter().any(|b| b.name == "Local model")));
-    // Which AIs lack a key is read with the backends, the same way `has_key` decides it.
-    let missing = !h.state().hub.has_key("Hosted");
-    assert_eq!(h.state().missing_key.contains("Hosted"), missing, "read with the backends");
-    // Whatever this machine's environment holds: an AI without its key isn't offered.
-    h.state_mut().missing_key.insert("Hosted".into());
-    h.run_steps(3);
-    h.get_by_label("After the study, this AI takes the game's own files out for the builder. For everything you make, like Extracts in Settings → AI.");
-    // The label and the drop-down share the name, as "Built by" does: the drop-down is the second.
-    h.get_all_by_label("Extracted by").last().unwrap().click();
-    h.run_steps(2);
-    assert!(h.query_by_label("Hosted").is_none(), "a hosted AI without its key can't start the extraction");
-    h.get_by_label("Local model").click();
-    assert!(wait(&mut h, |a| a.extractor.as_deref() == Some("Local model")), "the app's extractor is set");
-    assert_eq!(h.state().hub.chosen(Role::Extractor).as_deref(), Some("Local model"), "the same role as Settings → AI");
-
-    // Nothing qualifies any more (the chosen one now lacks a key too): the row stays while one is
-    // chosen, so it can still be cleared from here. (An AI turned off is no longer chosen at all:
-    // `chosen` skips it, so there's nothing to clear.)
-    h.state_mut().missing_key.insert("Local model".into());
-    h.run_steps(3);
-    h.get_all_by_label("Extracted by").last().unwrap().click();
-    h.run_steps(2);
-    assert!(h.query_all_by_label("Local model").count() <= 1, "not offered again, only shown as the current choice");
-    h.get_by_label("No separate AI").click();
-    assert!(wait(&mut h, |a| a.extractor.is_none()), "cleared");
-    assert_eq!(h.state().hub.chosen(Role::Extractor), None, "the role is cleared too");
-}
-
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn a_game_is_built_with_its_engine_and_a_missing_engine_is_got_first() {
-    use craft_anything_engine::workspace::TargetRef;
-    use craft_anything_engines::game::{Builder, Found, Installed, Inventory, Made};
-    use craft_anything_ui_egui::state::Modal;
-    let d = tempfile::tempdir().unwrap();
-    let game = d.path().join("game");
-    std::fs::create_dir_all(&game).unwrap();
-    // Tall enough to show Start below the Clean room / Deep, engine and asset choices.
-    let mut h = harness_sized(egui::vec2(1280.0, 1120.0), move || {
-        let mut a = demo::app(demo::engine(Mode::Beginner, true));
-        demo::fill_projects(&mut a);
-        a.state.make.target = TargetRef::Local { path: game };
-        a.state.make.game = true;
-        a.state.make.request = "Recreate this game".into();
-        a.state.make.found = Some(Found { engine: Made::Unity, version: Some("2021.3.16f1".into()), clue: "unityplayer.dll".into(), note: None });
-        a.game_engines = Some(Inventory {
-            engines: vec![Installed { builder: Builder::Godot, version: "4.4.1".into(), program: "godot.exe".into() }],
-            ..Default::default()
-        });
-        a
-    });
-    h.run_steps(3);
-    h.get_by_label("Made with Unity 2021.3.16f1");
-    h.get_by_label("Get Unity");
-    // Unity isn't here, so Start opens the steps to get it (and starts once it's ready).
-    h.get_by_label("Start").click();
-    h.run_steps(4);
-    assert_eq!(h.state().state.modal, Some(Modal::Engine(Builder::Unity)));
-    assert!(h.state().engine_flow.start_after);
-    // The first step: Unity's own installer where we can check its signature, else its website.
-    h.get_by_label(if cfg!(windows) { "Download Unity Hub" } else { "Get Unity Hub" });
-    h.get_by_label("Build with Godot instead");
-    assert!(h.state().projects.iter().all(|p| p.manifest.request != "Recreate this game"), "nothing started yet");
-}
 
 /// Whether the fal.ai key is set up, as the app keeps it.
 fn fal_key(stored: bool) -> std::collections::BTreeMap<String, bool> {
     [(craft_anything_engines::assets::fal::ID.to_string(), stored)].into()
 }
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn turning_on_generated_assets_without_a_fal_key_asks_for_one() {
-    use craft_anything_engine::workspace::TargetRef;
-    use craft_anything_engines::game::{Builder, Installed, Inventory};
-    use craft_anything_ui_egui::state::Modal;
-    let d = tempfile::tempdir().unwrap();
-    let game = d.path().join("game");
-    std::fs::create_dir_all(&game).unwrap();
-    let mut h = harness_sized(egui::vec2(1280.0, 1000.0), move || {
-        let mut a = demo::app(demo::engine(Mode::Beginner, true));
-        demo::fill_projects(&mut a);
-        a.state.make.target = TargetRef::Local { path: game };
-        a.state.make.game = true;
-        a.state.make.request = "Recreate this game".into();
-        a.state.make.builder = Some(Builder::Unity);
-        a.game_engines = Some(Inventory {
-            engines: vec![Installed { builder: Builder::Unity, version: "6000.0.23f1".into(), program: "Unity.exe".into() }],
-            ..Default::default()
-        });
-        a.asset_keys = Some(fal_key(false));
-        a
-    });
-    h.run_steps(3);
-    assert!(!h.state().state.make.generate_assets, "off until the person turns it on");
-    h.get_by_label("Generate custom pictures and models").click();
-    h.run_steps(3);
-    assert!(h.state().state.make.generate_assets);
-    assert_eq!(h.state().state.modal, Some(Modal::Assets), "no key yet, so it's asked for");
-    h.get_by_label("Your fal.ai key");
-    h.get_by_label("fal.ai key");
-    h.get_by_label("Not now").click();
-    h.run_steps(3);
-    assert_eq!(h.state().state.modal, None);
-    assert!(!h.state().state.make.generate_assets, "without a key it goes back off");
-    // The switch says what it costs and what happens without it, in either mode.
-    for deep in [true, false] {
-        h.state_mut().settings.deep_mode = deep;
-        h.run_steps(2);
-        h.get_by_label_contains("Off, the game is built without them.");
-        assert!(h.query_by_label_contains("original game").is_none());
-    }
-    // With a key, turning it on asks nothing.
-    h.state_mut().asset_keys = Some(fal_key(true));
-    h.get_by_label("Generate custom pictures and models").click();
-    h.run_steps(3);
-    assert!(h.state().state.make.generate_assets && h.state().state.modal.is_none());
-    // ComfyUI chosen but with no checkpoint: Settings → Builds opens, not the fal.ai key.
-    h.get_by_label("Generate custom pictures and models").click();
-    h.run_steps(2);
-    {
-        let a = &mut h.state_mut().settings.assets;
-        a.image_model = Some(craft_anything_engines::assets::comfyui::ID.into());
-        a.comfyui.address = "http://127.0.0.1:9".into();
-    }
-    h.state_mut().asset_keys = Some(fal_key(false));
-    h.get_by_label("Generate custom pictures and models").click();
-    h.run_steps(3);
-    assert!(h.state().state.modal.is_none(), "a fal.ai key wouldn't fill in ComfyUI");
-    assert!(h.state().state.settings_open && h.state().state.settings_tab == craft_anything_ui_egui::state::SettingsTab::Builds);
-    h.get_by_label("Needs a ComfyUI address and checkpoint in Settings → Builds. Until then the game is built without them.");
-    h.state_mut().state.settings_open = false;
-    // No key, but a ComfyUI server makes the pictures: nothing is asked, and the note says so.
-    h.get_by_label("Generate custom pictures and models").click();
-    h.run_steps(2);
-    h.state_mut().settings.assets.comfyui.checkpoint = "a.safetensors".into();
-    h.get_by_label("Generate custom pictures and models").click();
-    h.run_steps(3);
-    assert!(h.state().state.make.generate_assets && h.state().state.modal.is_none(), "a ComfyUI server needs no key");
-    h.get_by_label("No key needed; pictures are made on your server.");
-    assert!(h.query_by_label_contains("Needs a fal.ai key").is_none());
-}
 
 #[test]
 fn ghidra_is_looked_up_once_and_again_only_when_asked() {
@@ -741,57 +551,6 @@ fn a_java_recovery_stops_selecting_the_outside_install_it_cant_run() {
     assert!(h.state_mut().ghidra_ready(), "the store copy runs on the Java the setup pointed it at");
 }
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn deep_mode_without_ghidra_asks_to_get_it_before_using_it() {
-    use craft_anything_engine::workspace::TargetRef;
-    use craft_anything_engines::game::{Builder, Installed, Inventory};
-    use craft_anything_ui_egui::state::Modal;
-    let d = tempfile::tempdir().unwrap();
-    let (store, game) = (d.path().join("engines"), d.path().join("game"));
-    std::fs::create_dir_all(&game).unwrap();
-    // Tall enough to show Start below the Clean room / Deep, engine and asset choices.
-    let mut h = harness_sized(egui::vec2(1280.0, 1120.0), move || {
-        let mut a = demo::app(demo::engine(Mode::Beginner, true));
-        demo::fill_projects(&mut a);
-        // An empty engine store, and nowhere else looked in: no Ghidra here, whatever this
-        // computer has installed otherwise (a Homebrew copy on the developer's Mac, say).
-        a.settings.engines.store_dir = Some(store);
-        a.settings.engines.only_configured = true;
-        a.state.make.target = TargetRef::Local { path: game };
-        a.state.make.game = true;
-        a.state.make.request = "Recreate this game".into();
-        a.state.make.builder = Some(Builder::Unity);
-        a.game_engines = Some(Inventory {
-            engines: vec![Installed { builder: Builder::Unity, version: "6000.0.23f1".into(), program: "Unity.exe".into() }],
-            ..Default::default()
-        });
-        a.asset_keys = Some(fal_key(true));
-        a
-    });
-    h.run_steps(3);
-    // An app or a game offers Clean room or Deep right on the Make screen; picking Deep offers
-    // Ghidra instead of quietly going without it.
-    h.get_by_label("How closely may Orochi Labs look at it?");
-    h.get_by_label("Deep").click();
-    h.run_steps(3);
-    assert_eq!(h.state().state.modal, Some(Modal::Ghidra));
-    h.get_by_label("Get Ghidra for Deep mode");
-    if craft_anything_engines::ghidra::get::can_install() {
-        h.get_by_label("Download and use Ghidra");
-    }
-    h.get_by_label("I have Ghidra");
-    h.get_by_label("Not now").click();
-    h.run_steps(3);
-    assert_eq!(h.state().state.modal, None);
-    assert!(h.state().settings.deep_mode && h.state_mut().ghidra_missing(), "Deep stays on, without Ghidra");
-    // Starting a build of a program asks again, and the project waits for the answer.
-    h.get_by_label("Start").click();
-    h.run_steps(4);
-    assert_eq!(h.state().state.modal, Some(Modal::Ghidra));
-    assert!(h.state().ghidra.start_after.is_some(), "the build starts once Ghidra is ready");
-    h.get_by_label("Build without it");
-}
 
 /// A game's chosen folder is shown like every chosen folder: cut to fit its row, never widening the
 /// page, with the whole path on hover.
@@ -1212,42 +971,6 @@ fn esc_in_a_dialogs_field_closes_the_dialog_and_stays_on_the_screen() {
     assert_eq!(h.state().state.screen, Screen::Project, "and stays on the project");
 }
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn pictures_of_the_original_go_with_the_draft_then_into_the_project() {
-    use craft_anything_engine::workspace::{TargetRef, Workspace};
-    let d = tempfile::tempdir().unwrap();
-    let pic = d.path().join("original.webp");
-    std::fs::write(&pic, "x").unwrap();
-    let notes = d.path().join("notes.txt");
-    std::fs::write(&notes, "x").unwrap();
-
-    let mut h = harness(|| demo::app(demo::engine(Mode::Beginner, true)));
-    h.run_steps(3);
-    // "Start fresh" is picked: the request box offers pictures (not for websites).
-    h.get_by_label("Add pictures of the original (optional: screenshots help it look right)");
-    h.state_mut().add_pictures(vec![pic.clone(), notes, pic.clone()]);
-    // Their sizes are checked on a worker first (#720).
-    assert!(wait(&mut h, |a| !a.state.make.pictures.is_empty()), "checked on a worker, then added");
-    assert_eq!(h.state().state.make.pictures, vec![pic.clone()], "pictures only, once each");
-    h.get_by_label("original.webp");
-    h.get_by_label("Remove original.webp").click();
-    h.run_steps(3);
-    assert!(h.state().state.make.pictures.is_empty());
-
-    // On a project's page they go straight into the project.
-    let ws = Workspace::create(&d.path().join("projects"), "Game", "Recreate this game", TargetRef::None).unwrap();
-    let root = ws.root.clone();
-    h.state_mut().workspace = Some(ws);
-    h.state_mut().state.screen = Screen::Project;
-    h.run_steps(3);
-    h.get_by_label("Add pictures of the original");
-    h.state_mut().add_pictures(vec![pic]);
-    assert!(wait(&mut h, |a| a.facts.references == 1), "copied on a worker, then counted again");
-    assert!(root.join("reference/picture-1.webp").is_file());
-    h.run_steps(2);
-    h.get_by_label("1 picture(s) to match.");
-}
 
 #[test]
 fn a_finished_game_offers_to_play_it() {
@@ -1638,10 +1361,17 @@ fn a_long_answer_scrolls_with_the_conversation_and_comes_back_after_a_restart() 
 }
 
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
 fn website_choice_stays_picked_while_the_address_is_empty() {
     let mut h = harness(|| demo::app(demo::engine(Mode::Beginner, true)));
     h.run_steps(3);
+    // Nothing to look at yet: the choice stays in view, dimmed, and says when it applies.
+    h.get_by_label("How closely may Orochi Labs look at it?");
+    h.get_by_label("This applies once you choose something to recreate above.");
+    let deep = h.state().settings.deep_mode;
+    h.get_by_label("Deep").click();
+    h.run_steps(2);
+    assert_eq!(h.state().settings.deep_mode, deep, "a dimmed tile changes nothing");
+    assert!(h.query_by_label("Type the website's address:").is_none());
     h.get_by_label("A website").click();
     // Several frames: the field used to vanish on the frame after the click.
     for _ in 0..3 {
@@ -1651,23 +1381,11 @@ fn website_choice_stays_picked_while_the_address_is_empty() {
         // A website is looked at as a visitor sees it, or read in Deep mode: asked.
         h.get_by_label("How closely may Orochi Labs look at it?");
     }
-    h.get_by_label("Start fresh").click();
-    h.run_steps(3);
-    assert!(!h.state().state.make.editing_url);
-    // Nothing to look at: the choice stays in view, dimmed, and says when it applies.
-    h.get_by_label("How closely may Orochi Labs look at it?");
-    h.get_by_label("This applies once you choose something to recreate above.");
-    let deep = h.state().settings.deep_mode;
-    h.get_by_label("Deep").click();
-    h.run_steps(2);
-    assert_eq!(h.state().settings.deep_mode, deep, "a dimmed tile changes nothing");
-    assert!(h.query_by_label("Type the website's address:").is_none());
 }
 
 /// A website typed on Make can be signed in to from there (`web_site_sign_in`), one sign-in at a
 /// time, and Start waits until it's over.
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
 fn a_website_is_signed_in_to_from_make() {
     let store = tempfile::tempdir().unwrap();
     let store_dir = store.path().to_path_buf();
@@ -1720,10 +1438,6 @@ fn a_website_is_signed_in_to_from_make() {
     h.run_steps(2);
     assert!(h.query_by_label("Sign in to this site").is_none());
     h.get_by_label("Stop waiting");
-    h.get_by_label("Start").click();
-    h.run_steps(2);
-    assert!(h.state().creating.is_none(), "nothing starts before the sign-in is over");
-    assert_eq!(h.state().state.screen, Screen::Home);
     // Nor from the other ways a start is reached (a builder picked, an engine got).
     h.state_mut().start_make();
     h.run_steps(1);
@@ -1731,9 +1445,6 @@ fn a_website_is_signed_in_to_from_make() {
     assert!(h.state().state.toasts.iter().any(|(t, _)| t == "Finish signing in to the site first."), "{:?}", h.state().state.toasts);
     // The way out stays while the address changes or another kind of original is picked.
     h.state_mut().state.make.url.clear();
-    h.run_steps(2);
-    h.get_by_label("Stop waiting");
-    h.get_by_label("Start fresh").click();
     h.run_steps(2);
     h.get_by_label("Stop waiting");
     assert!(h.query_by_label("Sign in to this site").is_none());
@@ -1793,56 +1504,34 @@ fn make_says_a_sign_in_is_saved_and_forgets_it() {
     h.get_by_label("Sign in to this site");
 }
 
-/// Make's Simple / Advanced switch changes the app's mode and keeps the screen and the draft (#1286).
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn the_make_card_switches_simple_and_advanced_and_keeps_the_draft() {
+fn the_title_bar_switches_simple_and_advanced_and_keeps_the_draft() {
     let mut h = harness(|| {
         let mut a = demo::app(demo::engine(Mode::Beginner, true));
         a.state.make.request = "a calculator".into();
         a
     });
     h.run_steps(3);
-    // Simple mode's title bar has no mode switch: Make offers it beside the ways in.
-    h.get_by_label("Mode");
     h.get_by_label("Advanced").click();
     h.run_steps(3);
     assert_eq!(h.state().settings.mode, Mode::Experienced);
     assert_eq!(h.state().state.make.request, "a calculator", "the draft stays");
-    assert_eq!(h.state().state.screen, Screen::Home, "Make stays in view instead of the workbench");
-    h.get_by_label("What do you want to recreate?");
-    // Back from the card's own switch: the title bar now has one too, higher up.
-    h.query_all_by_label("Simple").max_by(|a, b| a.rect().top().total_cmp(&b.rect().top())).unwrap().click();
+    h.get_by_label("Simple").click();
     h.run_steps(3);
     assert_eq!(h.state().settings.mode, Mode::Beginner);
     assert_eq!(h.state().state.make.request, "a calculator");
 }
 
-/// At the app's smallest window the Simple / Advanced switch moves under the ways in, inside the
-/// window (#1286).
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn the_make_mode_switch_stays_inside_the_narrowest_window() {
-    // The app's smallest window (main.rs): the switch moves under the ways in instead of off the edge.
-    let mut h = harness_sized(egui::vec2(760.0, 520.0), || demo::app(demo::engine(Mode::Beginner, true)));
-    h.run_steps(3);
-    let door = h.get_by_label("Just look inside").rect();
-    let advanced = h.get_by_label("Advanced").rect();
-    assert!(advanced.right() <= 760.0, "the switch ends at {} in a 760-point window", advanced.right());
-    assert!(advanced.top() >= door.bottom(), "on its own line below the ways in");
-
-    // Review of #1286: the room the switch needs is measured (so a longer translation moves it
-    // down sooner), not a fixed width. At every width it's beside the ways in or below them,
-    // never over them, and inside the window.
-    for width in [1600.0, 1280.0, 1100.0, 1000.0, 900.0] {
-        let mut h = harness_sized(egui::vec2(width, 820.0), || demo::app(demo::engine(Mode::Beginner, true)));
+fn the_title_bar_mode_switch_stays_inside_the_window() {
+    // The app's smallest window (main.rs), and wider ones: the switch is in the title bar, inside the window.
+    for width in [760.0, 900.0, 1280.0, 1600.0] {
+        let mut h = harness_sized(egui::vec2(width, 520.0), || demo::app(demo::engine(Mode::Beginner, true)));
         h.run_steps(3);
-        let door = h.get_by_label("Just look inside").rect();
         let (simple, advanced) = (h.get_by_label("Simple").rect(), h.get_by_label("Advanced").rect());
-        let mode = h.get_by_label("Mode").rect();
-        for part in [simple, advanced, mode] {
-            assert!(!part.intersects(door), "at {width}: {part:?} overlaps the ways in at {door:?}");
+        for part in [simple, advanced] {
             assert!(part.left() >= 0.0 && part.right() <= width, "at {width}: {part:?} leaves the window");
+            assert!(part.bottom() < 48.0, "at {width}: {part:?} is not in the title bar");
         }
     }
 }
@@ -1884,7 +1573,6 @@ fn simple_and_advanced_use_the_same_text_sizes() {
 }
 
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
 fn mode_switch_and_deep_toggle() {
     let store = tempfile::tempdir().unwrap();
     let empty = store.path().to_path_buf();
@@ -1895,14 +1583,9 @@ fn mode_switch_and_deep_toggle() {
         a
     });
     h.run_steps(3);
-    // Simple mode: the switch is in Settings (and on Make, so look from another screen).
-    h.state_mut().state.screen = Screen::Ask;
-    h.state_mut().state.settings_open = true;
-    h.run_steps(3);
+    // The switch is in the title bar.
     h.get_by_label("Advanced").click();
     h.run_steps(4);
-    h.state_mut().state.settings_open = false;
-    h.run_steps(3);
     assert_eq!(h.state().settings.mode, Mode::Experienced);
     // The setting reaches the engine's session (it's what tools check).
     assert!(wait(&mut h, |a| a.engine.try_session().is_some_and(|s| s.settings.mode == Mode::Experienced)));
@@ -3179,7 +2862,6 @@ fn the_system_theme_follows_the_systems_appearance_as_it_changes() {
 }
 
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
 fn settings_window_tabs_draw() {
     let mut h = harness(|| {
         let mut a = demo::app(demo::engine(Mode::Beginner, true));
@@ -3187,17 +2869,15 @@ fn settings_window_tabs_draw() {
         a
     });
     h.run_steps(3);
-    // The window keeps its width on every tab: its close button (left of the title bar's) doesn't
-    // move (#68).
-    let edge = |h: &Harness<'static, CraftApp>| h.get_all_by_label("Close").map(|n| n.rect().right()).fold(f32::INFINITY, f32::min);
-    let right = edge(&h);
+    // Settings is a page: the tab rail stays where it is on every tab.
+    let rail = h.get_by_label("General").rect().left();
     for tab in ["Engines", "AI", "Builds", "Plugins", "Safety", "General"] {
         h.get_by_label(tab).click();
         h.run_steps(2);
-        assert_eq!(edge(&h), right, "the Settings window changed width on {tab}");
+        assert_eq!(h.get_by_label(tab).rect().left(), rail, "the tab rail moved on {tab}");
     }
-    // System is the default; picking a theme keeps it, and System can be picked again.
-    assert_eq!(h.state().settings.theme, "system");
+    // Studio (dark) is the default; picking a theme keeps it, and System can be picked again.
+    assert_eq!(h.state().settings.theme, "studio");
     h.get_by_label("Studio Light").click();
     h.run_steps(3);
     assert_eq!(h.state().settings.theme, "studio-light");
@@ -3207,42 +2887,6 @@ fn settings_window_tabs_draw() {
     h.query_all_by_label("System").find(|n| (n.rect().center().y - line).abs() < 4.0).expect("System beside Studio").click();
     h.run_steps(3);
     assert_eq!(h.state().settings.theme, "system");
-
-    // At the same window size, the same tab keeps its content bounds with and without scrolling.
-    // 800 tall: the Safety tab's rows are control height and fill 700 without the extra tools.
-    let content_bounds = |overflow: bool| {
-        let mut h = harness_sized(egui::vec2(1000.0, 800.0), move || {
-            let mut a = demo::app(demo::engine(Mode::Beginner, true));
-            a.state.settings_open = true;
-            a.state.settings_tab = craft_anything_ui_egui::state::SettingsTab::Safety;
-            a
-        });
-        h.run_steps(3);
-        if overflow {
-            h.state_mut().view.project = Some("Test project".into());
-            h.state_mut().view.project_allows = (0..20).map(|n| format!("extra tool {n}")).collect();
-            h.run_steps(2);
-        }
-        let content = h.get_by_label("Run to study").rect();
-        let close_right = edge(&h);
-        let scrollbars: Vec<_> = h.query_all_by_role(egui::accesskit::Role::ScrollBar).map(|node| node.rect()).collect();
-        (content, close_right, scrollbars)
-    };
-    let (short_content, short_window_right, short_scrollbars) = content_bounds(false);
-    let (long_content, long_window_right, long_scrollbars) = content_bounds(true);
-    let scrollbar = long_scrollbars
-        .iter()
-        .copied()
-        .filter(|r| r.left() < long_window_right)
-        .min_by(|a, b| a.left().total_cmp(&b.left()))
-        .expect("the overflowing Settings tab should show a scrollbar");
-    assert!((short_window_right - long_window_right).abs() < 0.1, "the windows have different widths");
-    assert!(short_scrollbars.iter().all(|r| r.left() > scrollbar.left()), "the short tab unexpectedly scrolls");
-    assert_eq!(short_content, long_content, "the Settings content bounds changed when scrolling");
-    assert!(
-        long_content.right() <= scrollbar.left() - 14.0,
-        "the content should stay at least 14 points before the scrollbar: content={long_content:?}, scrollbar={scrollbar:?}"
-    );
 }
 
 #[test]
@@ -3975,7 +3619,6 @@ fn ghidras_memory_is_automatic_until_the_person_sets_it() {
 }
 
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
 fn the_front_door_makes_something_or_just_looks_inside() {
     use craft_anything_ui_egui::state::Modal;
     let mut h = harness(|| demo::app(demo::engine(Mode::Beginner, true)));
@@ -3986,7 +3629,7 @@ fn the_front_door_makes_something_or_just_looks_inside() {
     assert!(h.state().state.make.look);
     h.get_by_label("What do you want to look inside?");
     // Each way in reads the original, so Clean room asks for Deep mode first.
-    assert!(h.query_by_label("An app or a file").is_none());
+    assert!(h.query_by_label("An app, add-in or game").is_none());
     h.get_by_label("Looking inside needs Deep mode");
     h.get_by_label("Turn on Deep mode").click();
     h.run_steps(3);
@@ -3994,15 +3637,13 @@ fn the_front_door_makes_something_or_just_looks_inside() {
     // Without Ghidra here, Deep mode offers it; not now.
     h.state_mut().state.modal = None;
     h.run_steps(2);
-    h.get_by_label("An app or a file");
+    h.get_by_label("An app, add-in or game");
     h.get_by_label("A website").click();
     h.run_steps(3);
     assert_eq!(h.state().state.modal, Some(Modal::Website));
     h.state_mut().state.modal = None;
     h.run_steps(2);
-    h.get_by_label("A game's files").click();
-    h.run_steps(3);
-    assert_eq!(h.state().state.screen, Screen::GameFiles);
+    assert!(h.query_by_label("A game's files").is_none(), "game files are not a way in any more");
     // Back on New project, it's still on "Just look inside"; switching back shows the Make steps.
     h.get_by_label("New project").click();
     h.run_steps(3);
@@ -4361,51 +4002,6 @@ fn saves_a_picture_from_a_unity_bundle() {
     assert!(std::fs::read(&out).unwrap().starts_with(b"\x89PNG"));
 }
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn a_new_project_can_start_in_a_folder_that_already_has_the_persons_files() {
-    use craft_anything_ai::rebuild::StandIns;
-    use craft_anything_engine::workspace::{ExistingFiles, Workspace};
-    use craft_anything_ui_egui::state::Modal;
-    let (d, mine) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
-    std::fs::write(mine.path().join("index.html"), "<p>hi</p>").unwrap();
-    let runs = StandIns::new();
-    let (dir, r) = (d.path().to_path_buf(), runs.clone());
-    let mut h = harness(move || stand_in_app(dir, &r));
-    h.run_steps(2);
-    h.state_mut().state.make.request = "Add a contact form".into();
-    craft_anything_ui_egui::folders::picked(h.state_mut(), mine.path().to_path_buf());
-    h.run_steps(3);
-    assert!(matches!(h.state().state.modal, Some(Modal::ExistingFiles)), "it asks what the files are");
-    h.get_by_label("Don't ask again (you can change this in Settings)").click();
-    h.run_steps(2);
-    h.get_by_label("They're my app: edit them in place").click();
-    h.run_steps(3);
-    assert!(h.state().state.modal.is_none());
-    assert_eq!(h.state().state.make.existing, Some(ExistingFiles::Edit));
-    assert_eq!(h.state().settings.existing_files, Some(ExistingFiles::Edit), "not asked again");
-    h.get_by_label("Pick another folder…");
-
-    h.state_mut().start_make();
-    assert!(wait(&mut h, |a| a.creating.is_none() && a.workspace.is_some()), "made on a worker");
-    let ws = Workspace::open(mine.path()).expect("the project is in the picked folder");
-    assert!(ws.manifest.app_in_root && ws.app_dir() == mine.path());
-    assert_eq!(std::fs::read_to_string(mine.path().join("index.html")).unwrap(), "<p>hi</p>");
-    assert_eq!(runs.started(), [mine.path().to_path_buf()]);
-    assert!(h.state().settings.project_folders.contains(&mine.path().to_path_buf()), "it stays in the list");
-    assert!(wait(&mut h, |app| app.projects.iter().any(|w| w.root == mine.path())), "and is listed");
-    assert_eq!(std::fs::read_dir(d.path()).map(|r| r.count()).unwrap_or(0), 0, "nothing in the projects folder");
-
-    // The next folder with files uses the remembered answer.
-    let other = tempfile::tempdir().unwrap();
-    std::fs::write(other.path().join("notes.md"), "ideas").unwrap();
-    craft_anything_ui_egui::folders::picked(h.state_mut(), other.path().to_path_buf());
-    h.run_steps(2);
-    assert!(h.state().state.modal.is_none() && h.state().state.make.existing == Some(ExistingFiles::Edit));
-    h.state_mut().pause();
-    assert!(runs.finish(mine.path()));
-    h.run_steps(2);
-}
 
 /// "Work on my project": the person's own folder, its files edited in place without a question,
 /// and the project named after it. An empty folder isn't taken; a folder that's a project opens.
@@ -4620,63 +4216,7 @@ fn long_agent_answers_do_not_push_the_conversation_under_the_sidebar() {
     }
 }
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn make_says_who_builds_and_a_picked_builder_stays_with_the_project() {
-    use craft_anything_ai::{BackendConfig, BackendKind, rebuild::StandIns};
-    use craft_anything_engine::workspace::Workspace;
-    let d = tempfile::tempdir().unwrap();
-    let runs = StandIns::new();
-    let (dir, r) = (d.path().to_path_buf(), runs.clone());
-    let mut h = harness(move || {
-        let mut a = stand_in_app(dir, &r);
-        // Claude Code is set up, and so is an API key.
-        let cfg = |name: &str, kind, model: &str| BackendConfig { name: name.into(), kind, model: model.into(), base_url: None, ssh_host: None, enabled: true };
-        a.backends = vec![cfg("Claude", BackendKind::Anthropic, "claude-opus-5-5"), cfg("Claude Code", BackendKind::AgentCli, "claude-code")];
-        a
-    });
-    h.run_steps(3);
-    // The agent app builds by default, and every AI that can build is offered by name.
-    let combo = h.get_all_by_label("Built by").last().unwrap();
-    assert_eq!(combo.value().as_deref(), Some("Automatic (Claude Code)"));
-    let names: Vec<String> = h.state().builder_choices().into_iter().map(|c| c.name).collect();
-    assert_eq!(names, ["Claude", "Claude Code"]);
-    // Picked explicitly, though it's also the default: it stays with the project.
-    h.state_mut().state.make.ai = Some("Claude Code".into());
-    h.run_steps(2);
-    assert_eq!(h.get_all_by_label("Built by").last().unwrap().value().as_deref(), Some("Claude Code"));
-    h.state_mut().state.make.request = "A notes app".into();
-    h.state_mut().start_make();
-    assert!(wait(&mut h, |a| a.creating.is_none() && a.workspace.is_some()));
-    let root = h.state().workspace.as_ref().unwrap().root.clone();
-    assert_eq!(Workspace::open(&root).unwrap().manifest.builder.as_deref(), Some("Claude Code"), "the project remembers it");
-    h.state_mut().pause();
-    assert!(runs.finish(&root));
-    h.run_steps(2);
-}
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn a_turned_off_make_choice_says_who_builds_instead() {
-    let mut h = harness(|| {
-        let mut a = demo::app(demo::engine(Mode::Beginner, true));
-        a.backends.push(BackendConfig {
-            name: "Off".into(),
-            kind: BackendKind::Anthropic,
-            model: "test-model".into(),
-            base_url: None,
-            ssh_host: None,
-            enabled: false,
-        });
-        a.state.make.ai = Some("Off".into());
-        a
-    });
-    h.run_steps(3);
-    // The stale draft goes back to Automatic, and the toast says who builds instead.
-    assert!(h.state().state.make.ai.is_none());
-    assert_eq!(h.get_all_by_label("Built by").last().unwrap().value().as_deref(), Some("Automatic (Claude)"));
-    assert!(h.state().state.toasts.iter().any(|(t, err)| !*err && t.contains("Off") && t.contains("Claude")), "{:?}", h.state().state.toasts);
-}
 
 #[test]
 fn a_turned_off_or_removed_saved_builder_says_who_builds_instead() {
@@ -4709,33 +4249,6 @@ fn a_turned_off_or_removed_saved_builder_says_who_builds_instead() {
     assert_eq!(h.state().state.toasts.len(), quiet, "no replacement notice when nothing was replaced");
 }
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn with_nothing_to_build_with_start_offers_what_was_found_instead_of_a_dead_end() {
-    use craft_anything_ui_egui::state::Modal;
-    let mut h = harness(|| {
-        let mut a = demo::app(demo::engine(Mode::Beginner, true));
-        a.backends.clear();
-        a.detected = Some(Vec::new());
-        a
-    });
-    h.run_steps(3);
-    h.get_by_label("Building needs a coding agent such as Claude Code, or an AI with an API key.");
-    h.state_mut().state.make.request = "A notes app".into();
-    // The fixture supplies discovery results; keep host detection out of this UI test.
-    h.state_mut().detecting = true;
-    h.state_mut().start_make();
-    h.run_steps(2);
-    assert_eq!(h.state().state.modal, Some(Modal::NeedBuilder { start: true }));
-    // The simulated discovery has now found an agent.
-    h.state_mut().detecting = false;
-    h.state_mut().detected = Some(demo::detected());
-    h.run_steps(2);
-    h.get_by_label("Look again");
-    h.get_by_label("Use an API key…");
-    assert!(h.state().can_build(), "an agent app that was found can build: one rule for the warning and Start");
-    h.get_by_label("Build with Claude Code");
-}
 
 /// #2470: at 1366 x 768 a start dialog with several detected agents was taller than the window,
 /// leaving its choices and buttons below the bottom edge with no way to scroll to them.
@@ -4939,7 +4452,6 @@ fn a_search_that_was_left_out_is_named_beside_the_list() {
 
 /// The discovery tabs and Detect action stay separate and evenly spaced in Settings → AI.
 #[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
 fn ai_discovery_controls_have_even_spacing() {
     for (width, mode, count) in [(760.0, Mode::Beginner, 0), (900.0, Mode::Experienced, 0), (1280.0, Mode::Beginner, 12), (1280.0, Mode::Experienced, 12)] {
         let mut h = harness_sized(egui::vec2(width, 1000.0), move || {
@@ -5099,24 +4611,6 @@ fn a_backend_cant_be_removed_while_its_key_is_being_saved() {
     assert!(wait(&mut h, |a| a.backends.iter().all(|b| b.name != "OpenAI test")), "removed once the key save finished");
 }
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn start_is_in_view_at_a_common_window_height() {
-    use craft_anything_engine::workspace::TargetRef;
-    for app_target in [false, true] {
-        let mut h = harness_sized(egui::vec2(1280.0, 900.0), move || {
-            let mut a = demo::app(demo::engine(Mode::Beginner, true));
-            if app_target {
-                // An app to recreate adds the Clean room / Deep choice.
-                a.state.make.target = TargetRef::Local { path: std::path::PathBuf::from("/samples/calculator") };
-            }
-            a
-        });
-        h.run_steps(3);
-        let bottom = h.get_by_label("Start").rect().max.y;
-        assert!(bottom <= 900.0 - 16.0, "Start ends at {bottom} px with an app picked: {app_target}");
-    }
-}
 
 #[test]
 fn typed_drafts_come_back_after_a_restart_and_stay_with_their_project() {
@@ -5509,24 +5003,6 @@ fn the_switches_under_the_prompt_box_never_overlap() {
     }
 }
 
-#[test]
-#[ignore = "written for the old Home (Start, builder picker, mode card, Start fresh) or the Settings dialog; to rewrite for the Orochi design"]
-fn a_very_long_app_file_name_keeps_start_inside_the_window() {
-    use craft_anything_engine::workspace::TargetRef;
-    let name = format!("{}.apk", "com.example.some-very-long-apkmirror-name-".repeat(5));
-    let path = std::path::PathBuf::from(name);
-    let mut h = harness(move || {
-        let mut a = demo::app(demo::engine(Mode::Beginner, true));
-        demo::fill_projects(&mut a);
-        a.state.make.target = TargetRef::Local { path };
-        a.state.make.game = false;
-        a
-    });
-    h.run_steps(4);
-    let content = h.ctx.content_rect();
-    let start = h.get_by_label("Start").rect();
-    assert!(start.left() >= 0.0 && start.right() <= content.right(), "Start ({start:?}) stays inside the window ({content:?})");
-}
 
 /// Choosing who extracts right before Start (#1290's review): quick choices are saved in the order
 /// they were made, and the build waits until they're saved, so it uses the latest.
@@ -6236,4 +5712,40 @@ fn saved_findings_are_browsed_and_asked_about_by_keyboard() {
         h.state().state.chat.iter().any(|i| matches!(i, ChatItem::User(t) if t.starts_with("What calls this?") && t.contains("Attached:"))),
         "the message shows its attachment"
     );
+}
+
+/// The Home of the Orochi design: the project comes from Altair, there is no draft box and no Start
+/// (what to make is said in the Altair chat), and the Labs team is named at the foot.
+#[test]
+fn home_follows_the_orochi_design() {
+    let mut h = harness(|| demo::app(demo::engine(Mode::Beginner, true)));
+    h.run_steps(3);
+    assert!(h.query_all_by_label("Project path").count() >= 1);
+    h.get_by_label("Refresh");
+    h.get_by_label_contains("The Labs team will do it:");
+    h.get_by_label("Change the team");
+    h.get_by_label("A website");
+    h.get_by_label("An app or game");
+    assert!(h.query_by_label("Start").is_none(), "no Start on Home");
+    assert!(h.query_by_label("Say what you want").is_none(), "no draft box on Home");
+    assert!(h.query_by_label("Start fresh").is_none());
+}
+
+/// The Labs team card in the sidebar opens the team's screen; Settings is a page in the main area.
+#[test]
+fn the_labs_team_screen_and_the_settings_page_open_from_the_sidebar() {
+    let mut h = harness(|| demo::app(demo::engine(Mode::Beginner, true)));
+    h.run_steps(3);
+    h.get_by_label("Labs team").click();
+    h.run_steps(3);
+    assert_eq!(h.state().state.screen, Screen::Labs);
+    assert!(h.query_all_by_label("Works on").count() >= 1);
+    h.get_by_label("Settings").click();
+    h.run_steps(3);
+    assert!(h.state().state.settings_open);
+    h.get_by_label("General");
+    h.get_by_label("New project").click();
+    h.run_steps(3);
+    assert!(!h.state().state.settings_open, "another sidebar row closes Settings");
+    assert_eq!(h.state().state.screen, Screen::Home);
 }

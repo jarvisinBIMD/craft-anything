@@ -175,7 +175,7 @@ mod tests {
     #[test]
     fn profile_spec_preserves_craft_anything_fences() {
         let spec = profile_spec();
-        assert_eq!(nightly_flatpak_id(spec.app_id), "ai.storyteller.craft_anything.nightly");
+        assert_eq!(nightly_flatpak_id(spec.app_id), "ai.storyteller.orochi_labs.nightly");
         assert!(spec.forbidden_env_vars.contains(&"CRAFT_ANYTHING_CONFIG_DIR"));
         assert!(spec.portable_markers.contains(&"portable.txt"));
         assert!(spec.stable_dir_names.contains(&"orochi-labs"));

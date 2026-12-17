@@ -231,10 +231,10 @@ mod tests {
         for access in [Access::Analyse, Access::Build, Access::CleanRoomBuild] {
             let args = Copilot.acp_options(&BackendOptions::default(), access);
             let tools = args.iter().find_map(|arg| arg.strip_prefix("--available-tools=")).unwrap();
-            assert!(tools.split(',').all(|tool| tool.starts_with("craft-anything-")));
-            assert!(tools.split(',').any(|tool| tool == "craft-anything-build_file_write"));
-            assert!(tools.split(',').any(|tool| tool == "craft-anything-enable_toolset"));
-            assert!(args.contains(&"--allow-tool=craft-anything".to_string()));
+            assert!(tools.split(',').all(|tool| tool.starts_with("orochi-labs-")));
+            assert!(tools.split(',').any(|tool| tool == "orochi-labs-build_file_write"));
+            assert!(tools.split(',').any(|tool| tool == "orochi-labs-enable_toolset"));
+            assert!(args.contains(&"--allow-tool=orochi-labs".to_string()));
             assert!(args.contains(&"--no-custom-instructions".to_string()));
         }
     }

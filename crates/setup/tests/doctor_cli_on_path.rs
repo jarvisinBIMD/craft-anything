@@ -32,7 +32,7 @@ fn registration(home: &Path, cli: &Path, path_dir: &Path) -> Check {
     serde_json::from_str(line).unwrap()
 }
 
-/// A registration may name the CLI by its bare name, as `claude mcp add -s user craft-anything --
+/// A registration may name the CLI by its bare name, as `claude mcp add -s user orochi-labs --
 /// orochi-labs-cli mcp` writes it. The app finds it on PATH, and so does doctor now instead of
 /// calling it missing. With nothing on PATH it is still missing, even when doctor runs in the
 /// CLI's own folder.

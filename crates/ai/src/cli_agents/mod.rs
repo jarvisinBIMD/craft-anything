@@ -2758,7 +2758,7 @@ mod tests {
             assert_eq!(prompt.starts_with("PRE") && prompt.contains("notification"), access == Access::Build, "{access:?}: {prompt}");
         }
         assert_eq!(a[pos("--resume") + 1], "sess-1");
-        assert_eq!(a[pos("--allowedTools") + 1], "mcp__craft-anything__*");
+        assert_eq!(a[pos("--allowedTools") + 1], "mcp__orochi-labs__*");
         assert!(!a.iter().any(|x| x == "--model"), "no --model by default: respect the user's Claude Code config");
         let o = BackendOptions { cli_model: Some("opus".into()), ..Default::default() };
         let b = build_args(adapter_for("claude-code").as_ref(), &o, "q", "PRE", &mcp(), None, Access::Analyse);
@@ -2812,7 +2812,7 @@ mod tests {
         assert!(text.contains("inside `tools`") && !text.contains("setup --client codex"), "{text}");
         let hint = adapters::codex_tool_text(&serde_json::from_str::<Value>(&other).unwrap()["item"], "build_command_run", true);
         assert!(hint.contains("build_command_run = { approval_mode = \"approve\" }"), "{hint}");
-        assert!(!hint.contains("[mcp_servers.craft-anything.tools.build_command_run]"), "{hint}");
+        assert!(!hint.contains("[mcp_servers.orochi-labs.tools.build_command_run]"), "{hint}");
         assert!(hint.len() <= 200, "the feed keeps 200 characters: {} in {hint}", hint.len());
         // Another server's refusal keeps Codex's words: our setup can't fix it.
         let mut p = StreamParser::new(adapter_for("codex"));
@@ -2838,15 +2838,15 @@ mod tests {
     #[test]
     fn the_codex_approval_hint_extends_the_inline_tools_table() {
         let generated =
-            "[mcp_servers.craft-anything]\ncommand = \"orochi-labs-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" } }\n";
-        let dotted = format!("{generated}\n[mcp_servers.craft-anything.tools.build_command_run]\napproval_mode = \"approve\"\n");
+            "[mcp_servers.orochi-labs]\ncommand = \"orochi-labs-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" } }\n";
+        let dotted = format!("{generated}\n[mcp_servers.orochi-labs.tools.build_command_run]\napproval_mode = \"approve\"\n");
         assert!(toml::from_str::<toml::Value>(&dotted).is_err(), "the old guidance cannot extend an inline table");
 
         let item: Value = serde_json::from_str(r#"{"error":{"message":"tool build_command_run requires approval, but approval policy is never"}}"#).unwrap();
         let hint = adapters::codex_tool_text(&item, "build_command_run", true);
         assert!(hint.contains("build_command_run = { approval_mode = \"approve\" }"), "{hint}");
 
-        let inline = "[mcp_servers.craft-anything]\ncommand = \"orochi-labs-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" }, build_command_run = { approval_mode = \"approve\" } }\n";
+        let inline = "[mcp_servers.orochi-labs]\ncommand = \"orochi-labs-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" }, build_command_run = { approval_mode = \"approve\" } }\n";
         let doc: toml::Value = toml::from_str(inline).unwrap();
         let approved = |doc: &toml::Value| {
             doc.get("mcp_servers")
@@ -2860,7 +2860,7 @@ mod tests {
         assert_eq!(approved(&doc).as_deref(), Some("approve"), "the inline tools table takes the key");
 
         let table =
-            "[mcp_servers.craft-anything.tools]\nrebuild_start = { approval_mode = \"approve\" }\nbuild_command_run = { approval_mode = \"approve\" }\n";
+            "[mcp_servers.orochi-labs.tools]\nrebuild_start = { approval_mode = \"approve\" }\nbuild_command_run = { approval_mode = \"approve\" }\n";
         let doc: toml::Value = toml::from_str(table).unwrap();
         assert_eq!(approved(&doc).as_deref(), Some("approve"), "a standard tools table takes the same key");
     }
@@ -2875,28 +2875,28 @@ mod tests {
         assert_eq!(skip(&a), 1);
         let o = BackendOptions { args: vec!["--skip-git-repo-check".into()], ..Default::default() };
         assert_eq!(skip(&build_args(adapter_for("codex").as_ref(), &o, "q", "P:", &mcp(), None, Access::Build)), 1);
-        assert!(a.contains(&"mcp_servers.craft-anything.command=\"/opt/ca/orochi-labs-cli\"".to_string()));
+        assert!(a.contains(&"mcp_servers.orochi-labs.command=\"/opt/ca/orochi-labs-cli\"".to_string()));
         // #538: Codex doesn't refresh its callable tools after enable_toolset, so list all permitted
         // tools from startup. Clean room still filters what the server lists and allows.
-        assert!(a.contains(&"mcp_servers.craft-anything.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
+        assert!(a.contains(&"mcp_servers.orochi-labs.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
         let mut already_all = mcp();
         already_all.args.push("--all-tools".into());
         let deep = build_args(adapter_for("codex").as_ref(), &BackendOptions::default(), "q", "P:", &already_all, None, Access::Build);
-        let args = deep.iter().find(|a| a.starts_with("mcp_servers.craft-anything.args=")).unwrap();
+        let args = deep.iter().find(|a| a.starts_with("mcp_servers.orochi-labs.args=")).unwrap();
         assert_eq!(args.matches("--all-tools").count(), 1, "a Deep build already lists every tool");
         // #528: the message goes in on stdin; `-` tells `codex exec` to read it there.
         assert_eq!(a.last().unwrap(), "-");
         // #540: `codex exec` can't ask, so the tools that ask for themselves are approved in the
         // same -c list, and nothing wider.
-        assert!(a.contains(&"mcp_servers.craft-anything.tools.rebuild_start.approval_mode=\"approve\"".to_string()));
-        assert!(a.contains(&"mcp_servers.craft-anything.tools.assets_image_generate.approval_mode=\"approve\"".to_string()), "#1464");
+        assert!(a.contains(&"mcp_servers.orochi-labs.tools.rebuild_start.approval_mode=\"approve\"".to_string()));
+        assert!(a.contains(&"mcp_servers.orochi-labs.tools.assets_image_generate.approval_mode=\"approve\"".to_string()), "#1464");
         assert!(!a.iter().any(|x| x.contains("default_tools_approval_mode")));
         // #2854, #1867: only builders get the checklist and their build commands (which still ask
         // the person through our own approval); no blanket tool approval.
         for access in [Access::Analyse, Access::Question, Access::Build, Access::CleanRoomBuild] {
             let args = build_args(adapter_for("codex").as_ref(), &BackendOptions::default(), "q", "P:", &mcp(), None, access);
             for tool in ["build_checklist", "build_command_run"] {
-                let approved = args.iter().any(|arg| *arg == format!("mcp_servers.craft-anything.tools.{tool}.approval_mode=\"approve\""));
+                let approved = args.iter().any(|arg| *arg == format!("mcp_servers.orochi-labs.tools.{tool}.approval_mode=\"approve\""));
                 assert_eq!(approved, matches!(access, Access::Build | Access::CleanRoomBuild), "{tool} {access:?}");
             }
             assert!(!args.iter().any(|arg| arg.contains("default_tools_approval_mode") || arg.contains("tools.build_file_write.approval_mode")));
@@ -2920,8 +2920,8 @@ mod tests {
         assert_eq!(&a[..2], &["exec".to_string(), "--json".to_string()]);
         assert!(a.contains(&"--skip-git-repo-check".to_string()));
         assert!(a.windows(2).any(|w| w[0] == "--sandbox" && w[1] == "workspace-write"));
-        assert!(a.contains(&"mcp_servers.craft-anything.command=\"/opt/ca/orochi-labs-cli\"".to_string()));
-        assert!(a.contains(&"mcp_servers.craft-anything.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
+        assert!(a.contains(&"mcp_servers.orochi-labs.command=\"/opt/ca/orochi-labs-cli\"".to_string()));
+        assert!(a.contains(&"mcp_servers.orochi-labs.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
     }
 
     #[test]
@@ -3116,7 +3116,7 @@ mod tests {
     fn builder_args_route_permissions_and_questions_to_us() {
         let a = build_args(adapter_for("claude-code").as_ref(), &BackendOptions::default(), "build it", "PRE", &mcp(), None, Access::Build);
         let pos = |f: &str| a.iter().position(|x| x == f).unwrap();
-        assert_eq!(a[pos("--permission-prompt-tool") + 1], "mcp__craft-anything__core_action_approve");
+        assert_eq!(a[pos("--permission-prompt-tool") + 1], "mcp__orochi-labs__core_action_approve");
         assert_eq!(a[pos("--disallowedTools") + 1], "AskUserQuestion");
         assert!(a[pos("--allowedTools")..].contains(&"Read".to_string()));
         assert!(!a.iter().any(|x| x == "Write" || x == "Bash"), "writes and commands always go through the approval tool");
@@ -3150,7 +3150,7 @@ mod tests {
             assert!(denied.contains(&t.to_string()), "{t} is refused: {denied:?}");
         }
         let allowed = &clean[clean.iter().position(|x| x == "--allowedTools").unwrap() + 1..clean.iter().position(|x| x == "--disallowedTools").unwrap()];
-        assert_eq!(allowed, ["mcp__craft-anything__*"], "only our tools are allowed");
+        assert_eq!(allowed, ["mcp__orochi-labs__*"], "only our tools are allowed");
         let deep = args(Access::Analyse);
         assert!(!deep.contains(&"--disallowedTools".to_string()), "Deep mode keeps its defaults: {deep:?}");
         // A Clean room question refuses reading too (it used to leave that to the default).
@@ -3242,7 +3242,7 @@ mod tests {
         let ev = format!("ev_{}", "a".repeat(64));
         let lines = [
             json!({"type":"system","subtype":"init","session_id":"s1"}).to_string(),
-            json!({"type":"assistant","message":{"content":[{"type":"text","text":"Looking"},{"type":"tool_use","id":"t1","name":"mcp__craft-anything__core_session_show","input":{}}]}}).to_string(),
+            json!({"type":"assistant","message":{"content":[{"type":"text","text":"Looking"},{"type":"tool_use","id":"t1","name":"mcp__orochi-labs__core_session_show","input":{}}]}}).to_string(),
             json!({"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":[{"type":"text","text":format!("{{\"evidence_id\":\"{ev}\"}}")}]}]}}).to_string(),
             json!({"type":"result","subtype":"success","is_error":false,"total_cost_usd":0.12,"usage":{"input_tokens":5,"cache_read_input_tokens":5,"cache_creation_input_tokens":3,"output_tokens":7}}).to_string(),
             "not json warning".to_string(),
@@ -3390,7 +3390,7 @@ mod tests {
         let mut g = StreamParser::new(adapter_for("gemini-cli"));
         let ev: Vec<_> = [
             json!({"type":"message","role":"assistant","content":"Hi","delta":true}),
-            json!({"type":"tool_use","tool_name":"craft-anything__core_targets_list","tool_id":"x","parameters":{}}),
+            json!({"type":"tool_use","tool_name":"orochi-labs__core_targets_list","tool_id":"x","parameters":{}}),
             json!({"type":"tool_result","tool_id":"x","status":"error","output":"boom"}),
         ]
         .iter()

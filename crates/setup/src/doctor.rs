@@ -138,7 +138,7 @@ pub fn doctor(host: &Host, req: &DoctorRequest) -> DoctorReport {
                     .fix(setup_cmd)
             }
             Ok(Some(e)) if !is_owned_entry(&e) => {
-                Check::new(name, CheckStatus::Warn, format!("{} has a \"craft-anything\" entry that doesn't launch orochi-labs-cli.", c.display))
+                Check::new(name, CheckStatus::Warn, format!("{} has an \"orochi-labs\" entry that doesn't launch orochi-labs-cli.", c.display))
                     .fix(format!("{setup_cmd} (replaces it)"))
             }
             Ok(Some(e)) => {
@@ -153,7 +153,7 @@ pub fn doctor(host: &Host, req: &DoctorRequest) -> DoctorReport {
                     Check::new(name, CheckStatus::Warn, format!("{} lists Orochi Labs as disabled.", c.display)).fix(setup_cmd)
                 } else if config::entry_turned_off(c, &text) {
                     Check::new(name, CheckStatus::Warn, format!("{} has Orochi Labs turned off (enabled = false).", c.display))
-                        .fix(format!("Set enabled = true (or remove it) under [mcp_servers.craft-anything] in {}.", c.config.display()))
+                        .fix(format!("Set enabled = true (or remove it) under [mcp_servers.orochi-labs] in {}.", c.config.display()))
                 } else if !program_ok {
                     Check::new(name, CheckStatus::Fail, format!("{} points to a orochi-labs-cli that no longer exists.", c.display)).fix(setup_cmd)
                 } else if desired.as_ref().is_some_and(|d| c.entry_is_current(&e, d)) {

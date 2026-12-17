@@ -18,7 +18,7 @@ fn standard_block_mapping_edits_preserve_comments() {
 /// Top-level and child keys with spaces or tabs before `:` must update in place instead of duplicating blocks.
 #[test]
 fn spaced_colons_on_table_and_child_keys_edit_in_place() {
-    let input = "model: fast\nmcp_servers :\n  other:\n    command: keep\n  craft-anything :\n    command: old\n";
+    let input = "model: fast\nmcp_servers :\n  other:\n    command: keep\n  orochi-labs :\n    command: old\n";
     let entry = json!({"command": "new-cli", "enabled": true});
     let updated = yaml::set(input, "mcp_servers", "orochi-labs", &entry).unwrap();
     assert_eq!(
@@ -49,21 +49,21 @@ fn quoted_table_headers_with_empty_flow_mappings_expand_in_place() {
     }
 }
 
-/// Unquoted sibling keys containing embedded colons (`craft-anything:dev:`) must not be mistaken for `craft-anything:`.
+/// Unquoted sibling keys containing embedded colons (`orochi-labs:dev:`) must not be mistaken for `orochi-labs:`.
 #[test]
 fn embedded_colon_in_plain_sibling_key_is_not_clobbered_or_removed() {
-    let input = "mcp_servers:\n  craft-anything:dev:\n    command: custom-dev\n";
+    let input = "mcp_servers:\n  orochi-labs:dev:\n    command: custom-dev\n";
     assert_eq!(
-        yaml::parse(input).unwrap()["mcp_servers"]["craft-anything:dev"]["command"],
+        yaml::parse(input).unwrap()["mcp_servers"]["orochi-labs:dev"]["command"],
         "custom-dev",
-        "YAML plain scalar rules treat `craft-anything:dev` as a single mapping key"
+        "YAML plain scalar rules treat `orochi-labs:dev` as a single mapping key"
     );
 
-    assert!(yaml::remove(input, "mcp_servers", "orochi-labs").is_none(), "removing `craft-anything` must leave `craft-anything:dev` untouched");
+    assert!(yaml::remove(input, "mcp_servers", "orochi-labs").is_none(), "removing `orochi-labs` must leave `orochi-labs:dev` untouched");
 
     let entry = json!({"command": "prod-cli"});
     let updated = yaml::set(input, "mcp_servers", "orochi-labs", &entry).unwrap();
     let parsed = yaml::parse(&updated).unwrap();
-    assert_eq!(parsed["mcp_servers"]["craft-anything:dev"]["command"], "custom-dev", "{updated}");
+    assert_eq!(parsed["mcp_servers"]["orochi-labs:dev"]["command"], "custom-dev", "{updated}");
     assert_eq!(parsed["mcp_servers"]["orochi-labs"]["command"], "prod-cli", "{updated}");
 }

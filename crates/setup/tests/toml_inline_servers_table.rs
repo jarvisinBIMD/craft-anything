@@ -48,7 +48,7 @@ fn inline_mcp_servers_table_merges_owned_and_replaces_foreign_entries() {
     let codex = all.iter().find(|c| c.id == "codex").unwrap();
     let entry = codex.desired_entry(&cli());
 
-    let owned = "mcp_servers = { craft-anything = { command = \"/old/orochi-labs-cli\", args = [\"mcp\"], enabled = false, disabled_tools = [\"x\"] }, other = { command = \"o\" } }\n";
+    let owned = "mcp_servers = { orochi-labs = { command = \"/old/orochi-labs-cli\", args = [\"mcp\"], enabled = false, disabled_tools = [\"x\"] }, other = { command = \"o\" } }\n";
     let merged = config::set_entry(codex, owned, &entry).unwrap();
     let got = config::read_entry(codex, &merged).unwrap().unwrap();
     assert_eq!(got["command"], "/b/orochi-labs-cli");
@@ -58,7 +58,7 @@ fn inline_mcp_servers_table_merges_owned_and_replaces_foreign_entries() {
     assert_eq!(config::parse(codex, &merged).unwrap()["mcp_servers"]["other"]["command"], "o");
     assert_eq!(config::set_entry(codex, &merged, &entry).unwrap(), merged);
 
-    let foreign = "mcp_servers = { craft-anything = { url = \"https://example.test/mcp\" }, other = { command = \"o\" } }\n";
+    let foreign = "mcp_servers = { orochi-labs = { url = \"https://example.test/mcp\" }, other = { command = \"o\" } }\n";
     let replaced = config::set_entry(codex, foreign, &entry).unwrap();
     let got = config::read_entry(codex, &replaced).unwrap().unwrap();
     assert!(got.get("url").is_none(), "{got}");
@@ -79,7 +79,7 @@ fn non_table_mcp_servers_values_are_still_refused() {
         assert!(err.contains("is not a table"), "{bad}: {err}");
     }
 
-    let regular_foreign = "[mcp_servers]\ncraft-anything = { url = \"https://example.test/mcp\" }\nother = { command = \"o\" }\n";
+    let regular_foreign = "[mcp_servers]\norochi-labs = { url = \"https://example.test/mcp\" }\nother = { command = \"o\" }\n";
     let replaced = config::set_entry(codex, regular_foreign, &entry).unwrap();
     let got = config::read_entry(codex, &replaced).unwrap().unwrap();
     assert!(got.get("url").is_none(), "{got}");

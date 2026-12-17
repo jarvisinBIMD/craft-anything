@@ -6,10 +6,10 @@ use serde_json::json;
 #[test]
 fn removing_the_last_member_of_plain_json_leaves_no_trailing_comma() {
     for original in [
-        "{\n  \"mcpServers\": {\n    \"other\": {\"command\": \"o\"},\n    \"craft-anything\": {\"command\": \"c\"}\n  }\n}\n",
-        "{\r\n  \"mcpServers\": {\r\n    \"other\": {\"command\": \"o\"},\r\n    \"craft-anything\": {\"command\": \"c\"}\r\n  }\r\n}\r\n",
+        "{\n  \"mcpServers\": {\n    \"other\": {\"command\": \"o\"},\n    \"orochi-labs\": {\"command\": \"c\"}\n  }\n}\n",
+        "{\r\n  \"mcpServers\": {\r\n    \"other\": {\"command\": \"o\"},\r\n    \"orochi-labs\": {\"command\": \"c\"}\r\n  }\r\n}\r\n",
         // Our name twice at the end (an older copy left behind): both go.
-        "{\n  \"mcpServers\": {\n    \"other\": 1,\n    \"craft-anything\": 2,\n    \"craft-anything\": 3\n  }\n}\n",
+        "{\n  \"mcpServers\": {\n    \"other\": 1,\n    \"orochi-labs\": 2,\n    \"orochi-labs\": 3\n  }\n}\n",
     ] {
         let edited = parse(original, false).unwrap().remove(&["mcpServers", "orochi-labs"]).unwrap();
         let strict = parse(&edited, true).unwrap_or_else(|e| panic!("{original:?} became {edited:?}: {e}"));

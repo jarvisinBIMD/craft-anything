@@ -20,6 +20,15 @@ pub fn screen(app: &mut CraftApp, ui: &mut Ui) {
     egui::Frame::new().inner_margin(egui::Margin::symmetric(theme::space::XL as i8, theme::space::LG as i8)).show(ui, |ui| {
         ui.label(theme::heading(tr("Settings"), theme::TITLE));
         ui.add_space(theme::space::MD);
+        if ui.available_width() < theme::breakpoint::SETTINGS_RAIL {
+            // A narrow window: the tabs scroll across the top and the page takes the full width.
+            egui::ScrollArea::horizontal().id_salt("settings-tabs-horizontal").auto_shrink([false, true]).show(ui, |ui| {
+                ui.horizontal(|ui| tabs(app, ui, true, 0.0));
+            });
+            ui.add_space(theme::space::SM);
+            page(app, ui, h - 40.0);
+            return;
+        }
         ui.horizontal_top(|ui| {
             ui.set_max_height(h);
             ui.vertical(|ui| {
