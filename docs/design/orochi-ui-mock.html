@@ -248,7 +248,9 @@ const S = {
     { id: 'karin', name: 'Karin', role: 'Checker', phase: 'Check', on: true, tags: ['Labs','Verifier','QA'] }
   ],
   bench: { fn: 'percent_key_pressed', tab: 'pseudo', right: 'evidence', bottom: 'agent', rail: 'fn', agent: [] },
-  setTab: 'general'
+  setTab: 'general',
+  altProject: 'D:\\3. Vibe BIM',
+  altProjects: ['D:\\3. Vibe BIM','D:\\6. GitHub\\craft-anything','D:\\6. GitHub\\antares-hub','D:\\6. GitHub\\MizarLayout','D:\\6. GitHub\\orionpdf']
 };
 const STEPS = ['Study','Build','Check','Ready'];
 const STEPBOT = { Study: 'kabuto', Build: 'kidomaru', Check: 'karin', Ready: 'orochimaru' };
@@ -319,7 +321,10 @@ function homeHtml() {
   const o = (k, i, t) => `<button class="opt ${m.type===k?'on':''}" data-type="${k}">${ico(i)}<span>${t}</span><span class="ck">${ico('check')}</span></button>`;
   return `<div class="wrap">${tabs}<h1>What do you want to make?</h1><p class="sub">Choose what to recreate. What you want is said in the Altair chat.</p>
   <div class="card">
-    <div class="step"><span class="num">1</span> What do you want to recreate?</div>
+    <div class="step"><span class="num">1</span> Project path <span class="chip acc">From Altair</span></div>
+    <div class="row" style="margin-bottom:6px"><select class="in" id="altproj" style="max-width:520px">${S.altProjects.map(p => `<option ${p===S.altProject?'selected':''}>${esc(p)}</option>`).join('')}</select><button class="btn" id="altrefresh" title="Read the project list from Altair again">${ico('refresh')} Refresh</button></div>
+    <p class="hint" style="margin:0 0 20px">The list is read from Altair's open projects. Orochi Labs works inside the one you pick.</p>
+    <div class="step"><span class="num">2</span> What do you want to recreate?</div>
     <div class="opts">${o('web','globe','A website')}${o('app','app','An app')}${o('game','game','A game')}${o('none','spark','Nothing, start fresh')}</div>
     ${m.type === 'web' ? `<label class="f">Type the website's address:</label><input class="in" id="url" value="${esc(m.url)}" style="max-width:520px">` : ''}
     ${m.type === 'app' ? `<label class="f">Choose the path of the app or add-in:</label><div class="row"><input class="in" id="url" placeholder="C:\\ProgramData\\Autodesk\\Revit\\Addins\\2024\\MyAddin" value="${esc(m.url)}" style="max-width:520px"><button class="btn" id="pick">${ico('folder')} Browse</button></div><p class="hint">A folder or a file. It does not have to be an .exe (for example a Revit add-in folder with its .addin and .dll files).</p>` : ''}
@@ -444,7 +449,7 @@ function settingsHtml() {
   const sw = (k, on) => `<span class="switch ${on?'on':''}" data-sw="${k}" style="cursor:pointer"></span>`;
   const T = S.setTab; let body = '';
   if (T === 'general') body = `<h2>General</h2>
-    <div class="srow"><div><b>Project folder</b><div class="d">Same as the project open in Altair. Orochi Labs works inside it; change it by switching the project in Altair.</div></div><div class="row"><span class="chip acc">From Altair</span><span class="mono">D:\\3. Vibe BIM</span><button class="btn sm" id="chfolder">Switch in Altair</button></div></div>
+    <div class="srow"><div><b>Project folder</b><div class="d">Same as the project open in Altair. Orochi Labs works inside it; change it by switching the project in Altair.</div></div><div class="row"><span class="chip acc">From Altair</span><span class="mono">${esc(S.altProject)}</span><button class="btn sm" id="chfolder">Switch in Altair</button></div></div>
     <div class="srow"><div><b>Start in</b><div class="d">The mode used when the app opens.</div></div><span class="seg" id="startmode"><button class="on">Simple</button><button>Advanced</button></span></div>
     <div class="srow"><div><b>Remember my answer for existing folders</b><div class="d">When a project starts in a folder that already has files.</div></div>${sw('remember',S.sw?.remember)}</div>
     <div class="srow"><div><b>Language</b></div><select class="in" style="width:auto"><option>English</option><option>Tiếng Việt</option><option>日本語</option></select></div>`;
@@ -503,6 +508,8 @@ function wire() {
     document.querySelectorAll('#mtabs button').forEach(b => b.onclick = () => { S.make.tab = b.dataset.t; render(); });
     document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { S.make.type = b.dataset.type; S.make.url = b.dataset.type === 'web' ? 'https://example.com' : ''; render(); });
     document.querySelectorAll('[data-priv]').forEach(b => b.onclick = () => { S.make.privacy = b.dataset.priv; S.deep = b.dataset.priv === 'deep'; render(); });
+    const ap = $('#altproj'); if (ap) ap.onchange = () => { S.altProject = ap.value; toast('Project path: ' + ap.value); };
+    const ar = $('#altrefresh'); if (ar) ar.onclick = () => toast('Read ' + S.altProjects.length + ' projects from Altair');
     const u = $('#url'); if (u) u.oninput = () => (S.make.url = u.value);
     const r = $('#req'); if (r) { r.oninput = () => (S.make.req = r.value); r.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); newProject(); } }; }
     const bd = $('#builder'); if (bd) { bd.value = S.make.builder; bd.onchange = () => (S.make.builder = bd.value); }
