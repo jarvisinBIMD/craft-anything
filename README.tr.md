@@ -194,7 +194,7 @@ Sonra:
 ```sh
 git clone https://github.com/storytold/craft-anything && cd craft-anything
 cargo run --release -p craft-anything                # masaüstü uygulaması
-cargo install --path apps/orochi-labs-cli         # CLI, `orochi-labs-cli` olarak
+cargo install --path apps/craft-anything-cli         # CLI, `orochi-labs-cli` olarak
 orochi-labs-cli doctor                            # kurulumu, kodlama ajanlarını ve motorları kontrol eder
 ```
 

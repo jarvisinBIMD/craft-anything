@@ -106,8 +106,8 @@ pub struct Tokens {
     pub radius_lg: f32,
 }
 
-/// The app colour: Orochi violet. White on it passes WCAG AA; on the brighter hover violet it doesn't.
-pub const BRAND: Color32 = Color32::from_rgb(0x7a, 0x47, 0xea);
+/// The app colour: Orochi graphite. White on it passes WCAG AA; on the brighter hover grey it doesn't.
+pub const BRAND: Color32 = Color32::from_rgb(0x52, 0x52, 0x5b);
 
 /// Face colours of the Labs team (Orochimaru, Kabuto, Kidomaru, Karin) and the letter on them.
 pub const FACE_COLORS: [Color32; 4] = [
@@ -118,12 +118,12 @@ pub const FACE_COLORS: [Color32; 4] = [
 ];
 pub const ON_FACE: Color32 = Color32::WHITE;
 
-/// A soft violet glow from the top-left corner of `rect` (dark theme only): the glass look.
+/// A soft grey glow from the top-left corner of `rect` (dark theme only): the glass look.
 pub fn paint_glow(painter: &egui::Painter, rect: egui::Rect, t: &Tokens) {
     if !t.dark() {
         return;
     }
-    let from = Color32::from_rgba_unmultiplied(0x8b, 0x5c, 0xf6, 46);
+    let from = Color32::from_rgba_unmultiplied(0xff, 0xff, 0xff, 12);
     let clear = Color32::TRANSPARENT;
     let mut mesh = egui::Mesh::default();
     let size = egui::vec2(rect.width().min(900.0), rect.height().min(600.0));
@@ -173,30 +173,30 @@ impl Tokens {
             // and controls its warm ink (#f2f1ee) laid over the background at 4-15%.
             ThemeKind::Studio => Tokens {
                 kind,
-                chrome: Color32::from_rgb(0x0f, 0x0a, 0x1a),
-                canvas: Color32::from_rgb(0x0c, 0x08, 0x14),
-                card: Color32::from_rgb(0x15, 0x10, 0x22),
-                card_border: Color32::from_rgb(0x2e, 0x25, 0x47),
-                raised: Color32::from_rgb(0x1c, 0x16, 0x30),
-                field: Color32::from_rgb(0x1a, 0x14, 0x29),
-                field_border: Color32::from_rgb(0x74, 0x6b, 0x91),
-                hover: Color32::from_rgb(0x25, 0x1d, 0x3a),
-                pressed: Color32::from_rgb(0x2e, 0x25, 0x48),
-                text: Color32::from_rgb(0xec, 0xe8, 0xf6),
-                text_dim: Color32::from_rgb(0xb4, 0xac, 0xc9),
-                text_faint: Color32::from_rgb(0x8f, 0x87, 0xa8),
-                icon: Color32::from_rgb(0xa7, 0x9f, 0xbd),
+                chrome: Color32::from_rgb(0x0e, 0x0e, 0x10),
+                canvas: Color32::from_rgb(0x0a, 0x0a, 0x0c),
+                card: Color32::from_rgb(0x14, 0x14, 0x16),
+                card_border: Color32::from_rgb(0x2c, 0x2c, 0x30),
+                raised: Color32::from_rgb(0x1b, 0x1b, 0x1e),
+                field: Color32::from_rgb(0x19, 0x19, 0x1c),
+                field_border: Color32::from_rgb(0x77, 0x77, 0x7f),
+                hover: Color32::from_rgb(0x23, 0x23, 0x26),
+                pressed: Color32::from_rgb(0x2c, 0x2c, 0x30),
+                text: Color32::from_rgb(0xec, 0xec, 0xee),
+                text_dim: Color32::from_rgb(0xb0, 0xb0, 0xb6),
+                text_faint: Color32::from_rgb(0x8c, 0x8c, 0x93),
+                icon: Color32::from_rgb(0xa1, 0xa1, 0xa8),
                 accent: BRAND,
-                accent_hover: Color32::from_rgb(0x8b, 0x5c, 0xf6),
-                accent_ink: Color32::from_rgb(0xb9, 0xa3, 0xff),
-                accent_soft: Color32::from_rgba_unmultiplied(0x8b, 0x5c, 0xf6, 48),
+                accent_hover: Color32::from_rgb(0x71, 0x71, 0x7a),
+                accent_ink: Color32::from_rgb(0xd4, 0xd4, 0xd8),
+                accent_soft: Color32::from_rgba_unmultiplied(0xa1, 0xa1, 0xaa, 40),
                 on_accent: Color32::WHITE,
-                separator: Color32::from_rgb(0x22, 0x1a, 0x35),
+                separator: Color32::from_rgb(0x20, 0x20, 0x23),
                 shadow: Color32::from_black_alpha(120),
                 danger: Color32::from_rgb(0xff, 0x6b, 0x6b),
                 warning: BEST_GUESS,
                 success: Color32::from_rgb(0x8f, 0xe3, 0x6a),
-                code_bg: Color32::from_rgb(0x07, 0x05, 0x0d),
+                code_bg: Color32::from_rgb(0x07, 0x07, 0x08),
                 radius_sm: RADIUS_SM,
                 radius: RADIUS,
                 radius_lg: RADIUS_LG,
@@ -205,30 +205,30 @@ impl Tokens {
             // raised #faf9f7 for cards, ink #101014.
             ThemeKind::StudioLight => Tokens {
                 kind,
-                chrome: Color32::from_rgb(0xe9, 0xe4, 0xf5),
-                canvas: Color32::from_rgb(0xf3, 0xf0, 0xfa),
+                chrome: Color32::from_rgb(0xe6, 0xe6, 0xe8),
+                canvas: Color32::from_rgb(0xf2, 0xf2, 0xf3),
                 card: Color32::from_rgb(0xff, 0xff, 0xff),
-                card_border: Color32::from_rgb(0xd3, 0xca, 0xe9),
-                raised: Color32::from_rgb(0xec, 0xe7, 0xf7),
+                card_border: Color32::from_rgb(0xd0, 0xd0, 0xd4),
+                raised: Color32::from_rgb(0xeb, 0xeb, 0xed),
                 field: Color32::from_rgb(0xff, 0xff, 0xff),
-                field_border: Color32::from_rgb(0x85, 0x7d, 0xa0),
-                hover: Color32::from_rgb(0xe6, 0xe0, 0xf4),
-                pressed: Color32::from_rgb(0xdd, 0xd5, 0xef),
-                text: Color32::from_rgb(0x1d, 0x15, 0x33),
-                text_dim: Color32::from_rgb(0x4a, 0x42, 0x68),
-                text_faint: Color32::from_rgb(0x65, 0x5d, 0x80),
-                icon: Color32::from_rgb(0x55, 0x4d, 0x70),
+                field_border: Color32::from_rgb(0x80, 0x80, 0x8a),
+                hover: Color32::from_rgb(0xe4, 0xe4, 0xe7),
+                pressed: Color32::from_rgb(0xd9, 0xd9, 0xdd),
+                text: Color32::from_rgb(0x18, 0x18, 0x1b),
+                text_dim: Color32::from_rgb(0x45, 0x45, 0x4b),
+                text_faint: Color32::from_rgb(0x62, 0x62, 0x6a),
+                icon: Color32::from_rgb(0x52, 0x52, 0x5a),
                 accent: BRAND,
-                accent_hover: Color32::from_rgb(0x8b, 0x5c, 0xf6),
-                accent_ink: Color32::from_rgb(0x6d, 0x3f, 0xe0),
-                accent_soft: Color32::from_rgba_unmultiplied(0x6d, 0x3f, 0xe0, 28),
+                accent_hover: Color32::from_rgb(0x71, 0x71, 0x7a),
+                accent_ink: Color32::from_rgb(0x3f, 0x3f, 0x46),
+                accent_soft: Color32::from_rgba_unmultiplied(0x3f, 0x3f, 0x46, 24),
                 on_accent: Color32::WHITE,
-                separator: Color32::from_rgb(0xdf, 0xd8, 0xee),
+                separator: Color32::from_rgb(0xdc, 0xdc, 0xe0),
                 shadow: Color32::from_black_alpha(20),
                 danger: Color32::from_rgb(0xc4, 0x2b, 0x2b),
                 warning: Color32::from_rgb(0x9a, 0x67, 0x00),
                 success: Color32::from_rgb(0x23, 0x6b, 0x28),
-                code_bg: Color32::from_rgb(0xf1, 0xed, 0xf9),
+                code_bg: Color32::from_rgb(0xee, 0xee, 0xf0),
                 radius_sm: RADIUS_SM,
                 radius: RADIUS,
                 radius_lg: RADIUS_LG,

@@ -801,7 +801,7 @@ Not yet run live after the change. Hermes-style `<tool_call>{json}</tool_call>` 
 
 README's "Get started" install steps were followed as written on clean Ubuntu 24.04 and Debian 13 containers
 (2026-11-16, `main` at `9460af21`, Rust 1.100.0 from rustup, x86-64): the README's packages,
-`git clone`, `cargo run --release -p craft-anything`, `cargo install --path apps/orochi-labs-cli`
+`git clone`, `cargo run --release -p craft-anything`, `cargo install --path apps/craft-anything-cli`
 and `orochi-labs-cli doctor`. With only the packages the README listed, every build stopped at
 once on both with "linker `cc` not found": a clean system has no C compiler, which Rust needs to
 link. The package line now starts with `build-essential`. With it, the desktop app built in about

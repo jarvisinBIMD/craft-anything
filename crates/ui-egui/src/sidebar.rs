@@ -148,6 +148,7 @@ fn labs_card(app: &CraftApp, ui: &mut Ui, fold: bool) -> egui::Response {
         ui.painter().galley_with_override_text_color(badge.center() - b.size() / 2.0, b, t.accent_ink);
     }
     widgets::focus_ring(ui, &resp, rect);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, &tr("Labs team")));
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 

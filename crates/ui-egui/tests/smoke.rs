@@ -3145,7 +3145,8 @@ fn the_system_theme_follows_the_systems_appearance_as_it_changes() {
     use egui::Theme::{Dark, Light};
     let mut h = harness(|| demo::app(demo::engine(Mode::Beginner, true)));
     h.run_steps(2);
-    assert_eq!(h.state().settings.theme, "system", "System is the default");
+    assert_eq!(h.state().settings.theme, "studio", "the dark Studio theme is the default");
+    h.state_mut().settings.theme = "system".into();
     let drawn_dark = |h: &Harness<'static, CraftApp>| h.ctx.global_style().visuals.dark_mode;
     for (system, kind) in [(Light, ThemeKind::StudioLight), (Dark, ThemeKind::Studio), (Light, ThemeKind::StudioLight)] {
         h.input_mut().system_theme = Some(system);

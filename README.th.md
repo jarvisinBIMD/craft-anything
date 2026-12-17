@@ -186,7 +186,7 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 ```sh
 git clone https://github.com/storytold/craft-anything && cd craft-anything
 cargo run --release -p craft-anything                # เรียกใช้งานแอปเดสก์ท็อป
-cargo install --path apps/orochi-labs-cli         # ติดตั้ง CLI ในชื่อ `orochi-labs-cli`
+cargo install --path apps/craft-anything-cli         # ติดตั้ง CLI ในชื่อ `orochi-labs-cli`
 orochi-labs-cli doctor                            # ตรวจสอบความพร้อมของการติดตั้ง coding agent และเอนจิน
 ```
 

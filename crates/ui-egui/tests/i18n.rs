@@ -189,13 +189,7 @@ fn builder_replacement_notices(dir: &Path) {
             assert_eq!(h.state().state.toasts.last(), Some(&(notice(saved, "Claude"), false)), "{code}");
         }
 
-        // The Make picker uses the same localised notice and still clears its stale choice.
-        h.state_mut().state.settings_open = false;
-        h.state_mut().state.make.ai = Some("Off".into());
-        h.run_steps(3);
-        assert!(h.state().state.make.ai.is_none());
-        h.get_by_label(&notice("Off", "Claude"));
-
+        // Home no longer has a builder picker (the AI is chosen in Altair), so only the toast above is checked.
         h.state_mut().state.toasts.clear();
         for wanted in [Some("Claude"), None, Some("")] {
             assert_eq!(h.state_mut().builder_backend(wanted).as_deref(), Some("Claude"));

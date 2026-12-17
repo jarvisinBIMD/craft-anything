@@ -8,7 +8,7 @@
 //!
 //! The tests check that:
 //! - every tool named here is registered and reachable by its CLI spelling;
-//! - every CLI command and flag named here exists in `apps/orochi-labs-cli/src`;
+//! - every CLI command and flag named here exists in `apps/craft-anything-cli/src`;
 //! - a pending tool that now exists fails the test, so its row is moved to `Tool`;
 //! - every `&mut self` method on `CraftApp` is either a row here or in [`PLUMBING`], so a new
 //!   method can't slip in without a decision.
@@ -180,6 +180,7 @@ const ACTIONS: &[Action] = &[
 /// `CraftApp` methods that aren't person-facing actions: callbacks, polling, drawing, helpers.
 #[rustfmt::skip]
 const PLUMBING: &[(&str, &str)] = &[
+    ("dev_screenshot", "development aid: saves a picture of the window when OROCHI_SHOT is set"),
     ("approval_set", "shows the project_approvals_set result for set_approval"),
     ("load_asked", "loads kept questions for open_workspace and ask_about_build"),
     ("question_done", "shows the rebuild_question_ask result for ask_about_build"),
@@ -332,7 +333,7 @@ fn pending_tools_do_not_exist_yet() {
 
 #[test]
 fn named_cli_commands_and_flags_exist() {
-    let cli_src = crate_dir().join("../../apps/orochi-labs-cli/src");
+    let cli_src = crate_dir().join("../../apps/craft-anything-cli/src");
     let text: String = rust_files(&cli_src).iter().map(|f| std::fs::read_to_string(f).unwrap()).collect::<Vec<_>>().join("\n");
     let mut missing = Vec::new();
     for act in ACTIONS {

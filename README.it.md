@@ -197,7 +197,7 @@ Poi:
 ```sh
 git clone https://github.com/storytold/craft-anything && cd craft-anything
 cargo run --release -p craft-anything                # la desktop app
-cargo install --path apps/orochi-labs-cli         # la CLI, come `orochi-labs-cli`
+cargo install --path apps/craft-anything-cli         # la CLI, come `orochi-labs-cli`
 orochi-labs-cli doctor                            # controlla installazione, coding agent ed engine
 ```
 

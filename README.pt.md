@@ -201,7 +201,7 @@ Depois:
 ```sh
 git clone https://github.com/storytold/craft-anything && cd craft-anything
 cargo run --release -p craft-anything                # inicia o aplicativo desktop
-cargo install --path apps/orochi-labs-cli         # instala a CLI como orochi-labs-cli
+cargo install --path apps/craft-anything-cli         # instala a CLI como orochi-labs-cli
 orochi-labs-cli doctor                            # verifica a instalação, os agentes e as engines
 ```
 
