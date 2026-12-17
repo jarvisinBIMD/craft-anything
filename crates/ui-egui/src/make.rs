@@ -125,6 +125,21 @@ pub fn hero(app: &mut CraftApp, ui: &mut Ui, w: f32) {
         reach_choice(app, ui);
         ui.add_space(theme::space::MD);
         team_line(app, ui);
+        ui.add_space(theme::space::LG);
+        let m = &app.state.make;
+        let typed = !m.url.trim().is_empty() && url_problem(&normalize_url(&m.url)).is_none();
+        let ready = (typed || m.target != TargetRef::None) && app.creating.is_none();
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let start = ui.add(widgets::Button::new(widgets::ButtonKind::Primary, "Start").icon(Some("sparkles")).size(theme::ControlSize::Hero).enabled(ready));
+            let start = if ready { start } else { start.on_disabled_hover_text(tr("Pick what to recreate first.")) };
+            if start.clicked() && ready {
+                // The wish itself is said in the Altair chat; an empty one means "make my own version".
+                if app.state.make.request.trim().is_empty() {
+                    app.state.make.request = "Make my own version of it.".into();
+                }
+                app.start_make();
+            }
+        });
     });
 }
 
@@ -467,6 +482,12 @@ fn choose_target(app: &mut CraftApp, ui: &mut Ui) {
                 .font(egui::FontId::proportional(theme::LEAD))
                 .frame(widgets::text_field_frame(&t).inner_margin(theme::pad::ROW)),
         );
+        // A way in when Ctrl+V doesn't reach the field: reads the clipboard directly.
+        if widgets::link_sized(ui, "Paste", theme::SMALL).clicked() {
+            if let Some(text) = arboard::Clipboard::new().and_then(|mut c| c.get_text()).ok() {
+                m.url = text.trim().to_string();
+            }
+        }
         // Named by the line above it; the hint text isn't a name (#2813).
         let r = r.labelled_by(label.id);
         if pick == Some(0) {
