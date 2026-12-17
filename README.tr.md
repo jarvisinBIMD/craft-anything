@@ -1,17 +1,8 @@
 <p align="center">
-  <a href="https://getartcraft.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/artcraft-logo-white.svg">
-      <img alt="ArtCraft" src="docs/brand/artcraft-logo.svg" width="200">
-    </picture>
-  </a>
+  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.craft-anything.png" width="128" height="128" alt="Orochi Labs simgesi: mavi bir karo üzerinde kazınmış bir kuzgun">
 </p>
 
-<p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.craft-anything.png" width="128" height="128" alt="Craft Anything simgesi: mavi bir karo üzerinde kazınmış bir kuzgun">
-</p>
-
-<h1 align="center">Craft Anything</h1>
+<h1 align="center">Orochi Labs</h1>
 
 <p align="center">
   <a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-hant.md">繁體中文</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.pt.md">Português</a> · <a href="README.th.md">ไทย</a> · <b>Türkçe</b>
@@ -34,11 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Discord'da ArtCraft topluluğuna katıl" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
-</p>
-
-<p align="center">
-  <a href="#indirmeler"><b>Craft Anything'i indir</b></a> ·
+  <a href="#indirmeler"><b>Orochi Labs'i indir</b></a> ·
   <a href="https://getartcraft.com/">ArtCraft</a> ·
   <a href="https://getartcraft.com/apps">Tüm Craft uygulamaları</a>
 </p>
@@ -46,7 +33,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/project-website.png" alt="Craft Anything'de bir web sitesi projesi: kontrol, henüz neyin eşleşmediğini ve her sayfanın ne kadar benzediğini listeliyor; yapıcı kendi sürümünün hazır olduğunu söylüyor; bir onay kartı komut çalıştırmadan önce izin istiyor ve plan dört adımın ikisinin bittiğini gösteriyor" width="100%">
+  <img src="docs/images/project-website.png" alt="Orochi Labs'de bir web sitesi projesi: kontrol, henüz neyin eşleşmediğini ve her sayfanın ne kadar benzediğini listeliyor; yapıcı kendi sürümünün hazır olduğunu söylüyor; bir onay kartı komut çalıştırmadan önce izin istiyor ve plan dört adımın ikisinin bittiğini gösteriyor" width="100%">
   <br>
   <sub>Bir web sitesi projesi: her kontrol, yapılan sürümün ne kadar benzediğini söyler; kuralların dışındaki her şeyi sen onaylarsın ve plan geriye ne kaldığını gösterir.</sub>
 </p>
@@ -64,8 +51,7 @@
   <a href="#perde-arkası">Perde arkası</a> ·
   <a href="#başlarken">Başlarken</a> ·
   <a href="#durum">Durum</a> ·
-  <a href="#indirmeler">İndirmeler</a> ·
-  <a href="https://discord.gg/artcraft">Discord</a>
+  <a href="#indirmeler">İndirmeler</a>
 </p>
 
 <br>
@@ -95,7 +81,7 @@
 
 ## Nasıl çalışır
 
-Craft Anything'e bir hedef göster, ne istediğini söyle ve Start'a bas. Dört adımda çalışır;
+Orochi Labs'e bir hedef göster, ne istediğini söyle ve Start'a bas. Dört adımda çalışır;
 bir karar sana kaldığında sade bir dille sorar:
 
 1. **İncele (Study):** orijinali inceler: her genişlikteki sayfalarını, kodunu, dosyalarını, nasıl çalıştığını.
@@ -133,7 +119,7 @@ bir karar sana kaldığında sade bir dille sorar:
 ## Clean room ya da Deep
 
 - **Clean room** (varsayılan): orijinalin içindeki hiçbir şey okunmaz; ne kodu, ne dosyaları, ne de sayfa
-  kaynağı. Craft Anything görebildiklerinden çalışır: eklediğin resimler, bir ziyaretçinin gördüğü haliyle web sitesi
+  kaynağı. Orochi Labs görebildiklerinden çalışır: eklediğin resimler, bir ziyaretçinin gördüğü haliyle web sitesi
   (ekran görüntüleri, görünür metin, ölçülmüş yerleşim, renkler, yazı tipleri ve boşluklar, açılan menüler)
   ve izin verirsen uygulama penceresinin bir resmi. İçeriye bakacak araçlar reddedilir
   ve Deep modunun nasıl açılacağını söyler.
@@ -141,9 +127,9 @@ bir karar sana kaldığında sade bir dille sorar:
   motorlarla (ve kuruluysa Ghidra ile) okunur, bir web sitesinin JavaScript'i okunur ve başlangıç
   sayfası izlenir; yapıcı bunların hepsini kullanabilir.
 
-Clean room, Craft Anything'in neyi sunup neyi reddettiğine dair bir kuraldır. Bir işletim sistemi
+Clean room, Orochi Labs'in neyi sunup neyi reddettiğine dair bir kuraldır. Bir işletim sistemi
 sandbox'ı değildir: bilgisayarını izole etmez. Çalıştırdığın bir kodlama ajanı yine senin adına hareket eder; neyi
-okuyabileceği, yazabileceği veya çalıştırabileceği kendi izinlerine bağlıdır. Craft Anything'in bir ajanın kendi araçlarından
+okuyabileceği, yazabileceği veya çalıştırabileceği kendi izinlerine bağlıdır. Orochi Labs'in bir ajanın kendi araçlarından
 hangilerini reddedebileceği ajana göre değişir; Claude Code'un sohbet ve sorulardaki araçları için
 [`docs/claude-code.md`](docs/claude-code.md) belgesine bak.
 
@@ -159,7 +145,7 @@ Başlık çubuğundan veya Ayarlar'dan, `settings_set deep_mode true` ile ya da 
 ## Yapay zekâ
 
 Yapım için bilgisayarında bir kodlama ajanı gerekir. İlk desteklenen **Claude Code**'dur: Craft
-Anything senin kendi, değiştirilmemiş `claude` programını çalıştırır; o da senin kendi oturumunu kullanır. Craft Anything
+Anything senin kendi, değiştirilmemiş `claude` programını çalıştırır; o da senin kendi oturumunu kullanır. Orochi Labs
 hesabını asla görmez ya da işlemez. Kullanımın, Anthropic ile kendi anlaşmana tabidir.
 Nasıl ve neden olduğu için [docs/claude-code.md](docs/claude-code.md) belgesine bak. Bir Codex adaptörü
 var ama henüz gerçek bir kurulumda doğrulanmadı. **GitHub Copilot**, kurulu Copilot CLI'ını ACP üzerinden
@@ -176,14 +162,14 @@ Her araç aynı zamanda bir CLI alt komutu ve bir MCP aracıdır; böylece bir a
 bir hedefi inceleyebilir ya da baştan sona bir yeniden yapım çalıştırabilir:
 
 ```sh
-craft-anything-cli commands                                   # araç setine göre her araç
-craft-anything-cli mcp                                        # hepsini herhangi bir MCP istemcisine sun
-craft-anything-cli rebuild https://example.com "Recreate this website"
+orochi-labs-cli commands                                   # araç setine göre her araç
+orochi-labs-cli mcp                                        # hepsini herhangi bir MCP istemcisine sun
+orochi-labs-cli rebuild https://example.com "Recreate this website"
 ```
 
 Sonuçlar; güven düzeyi, kapsamı ve sınırlamalarıyla birlikte kanıt kayıtlarıdır. Büyük olanlar önce özet olarak
-gelir ve `core_evidence_browse` ile sayfa sayfa gezilir. `craft-anything-cli setup`,
-Craft Anything'i kodlama ajanı uygulamalarına bağlar.
+gelir ve `core_evidence_browse` ile sayfa sayfa gezilir. `orochi-labs-cli setup`,
+Orochi Labs'i kodlama ajanı uygulamalarına bağlar.
 
 ## Perde arkası
 
@@ -208,21 +194,21 @@ Sonra:
 ```sh
 git clone https://github.com/storytold/craft-anything && cd craft-anything
 cargo run --release -p craft-anything                # masaüstü uygulaması
-cargo install --path apps/craft-anything-cli         # CLI, `craft-anything-cli` olarak
-craft-anything-cli doctor                            # kurulumu, kodlama ajanlarını ve motorları kontrol eder
+cargo install --path apps/orochi-labs-cli         # CLI, `orochi-labs-cli` olarak
+orochi-labs-cli doctor                            # kurulumu, kodlama ajanlarını ve motorları kontrol eder
 ```
 
 Yapım için bilgisayarında giriş yapılmış bir kodlama ajanı gerekir (bkz. [Yapay zekâ](#yapay-zekâ)); `doctor` neyin
 eksik olduğunu söyler. Komut satırından yeniden yapım (sorular terminalde sorulur):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<proje klasörü>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<senin klasörün>" --existing edit
+orochi-labs-cli rebuild https://example.com "Recreate this website"
+orochi-labs-cli rebuild - "A snake game in Rust" --rounds 1
+orochi-labs-cli rebuild https://example.com "Make the header blue" --continue-in "<proje klasörü>"
+orochi-labs-cli rebuild - "Add a contact form" --project-folder "<senin klasörün>" --existing edit
 ```
 
-Yeni projeler `Documents/Craft Anything` klasörüne gider (Ayarlar → General'dan değiştirilebilir). Her proje
+Yeni projeler `Documents/Orochi Labs` klasörüne gider (Ayarlar → General'dan değiştirilebilir). Her proje
 klasörü şunları tutar: `craft.json` (istek, hedef, durum ve geçmiş), `capture/` (hedeften kaydedilenler),
 `app/` (üretilen proje), `checks/` (orijinalle yapılan her karşılaştırma), `investigation.cany/` (kanıtlar)
 ve `inbox/` (açık sorular).
@@ -236,7 +222,7 @@ onu yalnızca listeden çıkarır.
 ## Durum
 
 > [!IMPORTANT]
-> **Durum:** Craft Anything erken alfa aşamasında. Bugün ne çalışıyor, ne kısmen var ve sırada ne var:
+> **Durum:** Orochi Labs erken alfa aşamasında. Bugün ne çalışıyor, ne kısmen var ve sırada ne var:
 >
 > - **Bugün çalışan:** masaüstü uygulaması (Basit ve Gelişmiş), CLI ve MCP sunucusu; yapıcı olarak Claude Code ile
 >   web siteleri, uygulamalar ve oyunlar için Study → Build → Check → Ready akışı; üç ekran genişliğinde
@@ -253,7 +239,7 @@ onu yalnızca listeden çıkarır.
 > madde madde plan [docs/ROADMAP.md](docs/ROADMAP.md) belgesinde. Lütfen issue aç ya da neyin
 > bozulduğunu [Discord](https://discord.gg/artcraft)'da anlat.
 
-**Sorumlu kullanım.** Craft Anything'i sahibi olduğun ya da incelemene izin verilen yazılımlarda kullan. DRM'yi,
+**Sorumlu kullanım.** Orochi Labs'i sahibi olduğun ya da incelemene izin verilen yazılımlarda kullan. DRM'yi,
 girişleri veya hile korumalarını (anti-cheat) asla atlatmaz. Yeniden yapımlar; yerleşimi, stili ve davranışı kanıtlardan
 yeniden oluşturur. Ajana, sahibi olduğunu ya da iznin olduğunu onaylamadıkça logoları, fotoğrafları veya metinleri
 kopyalamaması söylenir.
@@ -261,7 +247,7 @@ kopyalamaması söylenir.
 **Bağımlılık kurmak kod çalıştırır.** Bir yapıcı bir projenin bağımlılıklarını kurduğunda komutlar
 senin bilgisayarında çalışır ve paketler kurulurken kod çalıştırabilir. npm varsayılan olarak her paketin
 kurulum betiklerini çalıştırır; Rust derleme betikleri ve Python kaynak paketleri de kendi kurulum kodlarını çalıştırır.
-Craft Anything, bu projede daha önce görmediği türde bir komuttan (`npm`, `cargo`…) önce sorar.
+Orochi Labs, bu projede daha önce görmediği türde bir komuttan (`npm`, `cargo`…) önce sorar.
 `npm` için "always allow" seçmek, sonraki tüm npm komutlarının sormadan çalışmasına izin verir; bunu yalnızca
 bağımlılıklarına güvendiğin bir proje için yap. npm paketlerini kurulum betikleri olmadan kurmak için
 `npm install --ignore-scripts` çalıştır.
@@ -287,28 +273,28 @@ Kurulum dosyaları ve çalıştırılabilir dosyalar kod imzalıdır. Taşınabi
 | Derleme | Dosya | Notlar |
 |---|---|---|
 | Uygulama, evrensel (Apple silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | İmzalı ve Apple onaylı (notarized) |
-| Komut satırı aracı, evrensel | `craft-anything-cli-<ver>-macos-universal.zip` | İmzalı ve Apple onaylı; macOS engellerse aşağıya bak |
+| Komut satırı aracı, evrensel | `orochi-labs-cli-<ver>-macos-universal.zip` | İmzalı ve Apple onaylı; macOS engellerse aşağıya bak |
 
 0.2.0'dan sonraki sürümler komut satırı aracını uygulamanın içinde getirir, yani ayrı zip'e gerek yoktur.
 Ona yalnızca komut satırını uygulama olmadan kullanmak istiyorsan ihtiyacın var.
 
-Zip'i tarayıcıdan indirdiğinde "Apple could not verify craft-anything-cli" hatasıyla durabilir (tek başına bir
+Zip'i tarayıcıdan indirdiğinde "Apple could not verify orochi-labs-cli" hatasıyla durabilir (tek başına bir
 program onay bilgisini yanında taşıyamaz, bu yüzden macOS'un bunu internetten kontrol etmesi gerekir). Terminalden
 yapılan indirme bu şekilde kontrol edilmez, bu yüzden bunun yerine şunu kullan:
 
 ```sh
 ver=0.2.0   # bunu istediğin sürümle değiştir
-curl -fLO "https://github.com/storytold/craft-anything/releases/download/v$ver/craft-anything-cli-$ver-macos-universal.zip"
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+curl -fLO "https://github.com/storytold/craft-anything/releases/download/v$ver/orochi-labs-cli-$ver-macos-universal.zip"
+ditto -x -k "orochi-labs-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "orochi-labs-cli-$ver-macos-universal/orochi-labs-cli" ~/.local/bin/
+~/.local/bin/orochi-labs-cli --version
 ```
 
-Sadece `craft-anything-cli` yazarak çalıştırmak için `~/.local/bin` klasörünü `PATH`'ine ekle.
+Sadece `orochi-labs-cli` yazarak çalıştırmak için `~/.local/bin` klasörünü `PATH`'ine ekle.
 
 Engellenmiş kopya zaten sendeyse Done'a bas (Move to Bin değil), sonra
-`xattr -d com.apple.quarantine <craft-anything-cli yolu>` çalıştır ya da Sistem Ayarları →
+`xattr -d com.apple.quarantine <orochi-labs-cli yolu>` çalıştır ya da Sistem Ayarları →
 Gizlilik ve Güvenlik → Yine de Aç bölümünden izin ver.
 
 #### Mac indirmesinin imzalı ve onaylı olduğunu kontrol etmek
@@ -323,12 +309,12 @@ spctl --assess --type open --context context:primary-signature -v "craft-anythin
 xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
 
 # Uygulama, disk imajını açtıktan sonra: imza doğrulanmalı
-codesign --verify --deep --strict --verbose=2 "/Volumes/<disk imajı adı>/Craft Anything.app"
-spctl --assess --type execute --verbose "/Volumes/<disk imajı adı>/Craft Anything.app"
+codesign --verify --deep --strict --verbose=2 "/Volumes/<disk imajı adı>/Orochi Labs.app"
+spctl --assess --type execute --verbose "/Volumes/<disk imajı adı>/Orochi Labs.app"
 
 # Komut satırı aracı: tek başına bir program bilet taşıyamaz, bu yüzden macOS internetten kontrol eder
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/orochi-labs-cli
+codesign -dv --verbose=4 ~/.local/bin/orochi-labs-cli 2>&1 | grep Authority
 ```
 
 `Authority` satırları bir "Developer ID Application" sertifikasını göstermeli. Bir kontrol başarısız olursa dosyayı
@@ -347,7 +333,7 @@ codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
 RISC-V (riscv64): `craft-anything-<ver>-linux-riscv64.tar.gz`, yalnızca tarball.
 
 AppImage CLI'ı da içerir: `<AppImage> --cli <komut>` çalıştır (örneğin bir MCP istemcisi için
-`<AppImage> --cli mcp`) ya da AppImage'a `craft-anything-cli` adlı bir bağlantı oluştur ve onu çalıştır.
+`<AppImage> --cli mcp`) ya da AppImage'a `orochi-labs-cli` adlı bir bağlantı oluştur ve onu çalıştır.
 
 ### FreeBSD
 
@@ -363,10 +349,6 @@ AppImage CLI'ı da içerir: `<AppImage> --cli <komut>` çalıştır (örneğin b
 
 <br>
 
-<p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Discord'da ArtCraft topluluğuna katıl" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
-</p>
-
 <h3 align="center">Gel, birlikte bir şeyler yapalım</h3>
 
 <p align="center">
@@ -380,7 +362,7 @@ AppImage CLI'ı da içerir: `<AppImage> --cli <komut>` çalıştır (örneğin b
   <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
   <a href="https://getartcraft.com/">getartcraft.com</a> ·
   <a href="https://getartcraft.com/apps">Craft uygulamaları</a> ·
-  <a href="https://github.com/storytold/craft-anything">Craft Anything</a>
+  <a href="https://github.com/storytold/craft-anything">Orochi Labs</a>
 </p>
 
 ---
@@ -404,14 +386,14 @@ AppImage CLI'ı da içerir: `<AppImage> --cli <komut>` çalıştır (örneğin b
 | <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Hesap tabloları ve veri | [GitHub](https://github.com/storytold/gridcraft) | [Web sitesi](https://getartcraft.com/apps/gridcraft) |
 | <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D doku boyama | [GitHub](https://github.com/storytold/texturecraft) | [Web sitesi](https://getartcraft.com/apps/texturecraft) |
 | <img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.materialcraft.png" alt="" width="32" height="32"> | **MaterialCraft** | Düğüm tabanlı prosedürel malzemeler | [GitHub](https://github.com/storytold/materialcraft) | [Web sitesi](https://getartcraft.com/apps/materialcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | Herhangi bir yazılımın nasıl çalıştığını gör, sonra kendininkini yap | [GitHub](https://github.com/storytold/craft-anything) | [Web sitesi](https://getartcraft.com/apps/craft-anything) |
+| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Orochi Labs** | Herhangi bir yazılımın nasıl çalıştığını gör, sonra kendininkini yap | [GitHub](https://github.com/storytold/craft-anything) | [Web sitesi](https://getartcraft.com/apps/craft-anything) |
 | <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Tangency Labs'ten parametrik 3D CAD (topluluk uygulaması) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
 
 
 ## Lisans ve emeği geçenler
 
-Craft Anything, tercihine göre [MIT](LICENSE-MIT) veya [Apache-2.0](LICENSE-APACHE) lisanslarıyla çift lisanslıdır.
-Telif hakkı (c) 2026 ArtCraft Team ve Craft Anything katkıcıları ([CONTRIBUTORS.md](CONTRIBUTORS.md)). Gerekli bildirimler [NOTICE](NOTICE) dosyasındadır.
+Orochi Labs, tercihine göre [MIT](LICENSE-MIT) veya [Apache-2.0](LICENSE-APACHE) lisanslarıyla çift lisanslıdır.
+Telif hakkı (c) 2026 ArtCraft Team ve Orochi Labs katkıcıları ([CONTRIBUTORS.md](CONTRIBUTORS.md)). Gerekli bildirimler [NOTICE](NOTICE) dosyasındadır.
 
 Pakete dahil yazı tipleri, simgeler, resimler ve diğer varlıklar kendi açık lisanslarını korur; her biri
 yazarı, kaynağı ve lisansıyla [ATTRIBUTION.md](ATTRIBUTION.md) dosyasında listelenmiştir.
@@ -420,11 +402,11 @@ Ekran görüntüleri bunlar için yapılmış örnek projeleri gösterir: exampl
 hesap makinesi programı.
 
 [`docs/brand/`](docs/brand/) içindeki ArtCraft adı, yazı logosu ve logolar ArtCraft Team'in ticari markalarıdır
-ve bu lisansın kapsamında değildir. Yalnızca değiştirilmeden, yalnızca bu deponun ve Craft Anything'in bir parçası
+ve bu lisansın kapsamında değildir. Yalnızca değiştirilmeden, yalnızca bu deponun ve Orochi Labs'in bir parçası
 olarak, [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt) koşullarıyla kullanılabilirler.
 Fork'lar ve değiştirilmiş sürümler bunları kaldırmalıdır.
 
 <p align="center">
-  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
+  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/orochi-labs-mark.svg" width="28"></a><br>
   <sub><a href="https://getartcraft.com/">ArtCraft</a> ekibi ve topluluğu tarafından yapıldı.</sub>
 </p>

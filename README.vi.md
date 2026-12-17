@@ -1,19 +1,10 @@
 <!-- Tệp này là bản dịch tiếng Việt của README.md; khi bản tiếng Anh thay đổi, hãy cập nhật cả tệp này. -->
 
 <p align="center">
-  <a href="https://getartcraft.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/artcraft-logo-white.svg">
-      <img alt="ArtCraft" src="docs/brand/artcraft-logo.svg" width="200">
-    </picture>
-  </a>
+  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.craft-anything.png" width="128" height="128" alt="Biểu tượng Orochi Labs: một con quạ khắc trên ô gạch xanh">
 </p>
 
-<p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.craft-anything.png" width="128" height="128" alt="Biểu tượng Craft Anything: một con quạ khắc trên ô gạch xanh">
-</p>
-
-<h1 align="center">Craft Anything</h1>
+<h1 align="center">Orochi Labs</h1>
 
 <p align="center">
   <a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-hant.md">繁體中文</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <b>Tiếng Việt</b> · <a href="README.pt.md">Português</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a>
@@ -33,11 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Tham gia cộng đồng ArtCraft trên Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
-</p>
-
-<p align="center">
-  <a href="#tai-xuong"><b>Tải Craft Anything</b></a> ·
+  <a href="#tai-xuong"><b>Tải Orochi Labs</b></a> ·
   <a href="https://getartcraft.com/">ArtCraft</a> ·
   <a href="https://getartcraft.com/apps">Tất cả ứng dụng Crafting</a>
 </p>
@@ -45,7 +32,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/project-website.png" alt="Một dự án website trong Craft Anything: danh sách kiểm tra liệt kê những điểm chưa khớp và mức độ giống nhau của từng trang, trình dựng báo phiên bản của nó đã sẵn sàng, một thẻ phê duyệt hỏi trước khi chạy lệnh, và kế hoạch hiển thị hai trong bốn bước đã xong" width="100%">
+  <img src="docs/images/project-website.png" alt="Một dự án website trong Orochi Labs: danh sách kiểm tra liệt kê những điểm chưa khớp và mức độ giống nhau của từng trang, trình dựng báo phiên bản của nó đã sẵn sàng, một thẻ phê duyệt hỏi trước khi chạy lệnh, và kế hoạch hiển thị hai trong bốn bước đã xong" width="100%">
   <br>
   <sub>Một dự án website: mỗi kiểm tra cho biết mức độ giống nhau của bản dựng, bạn phê duyệt mọi thứ ngoài quy tắc, và kế hoạch hiển thị những gì còn lại.</sub>
 </p>
@@ -63,8 +50,7 @@
   <a href="#ben-trong">Bên trong</a> ·
   <a href="#bat-dau">Bắt đầu</a> ·
   <a href="#trang-thai">Trạng thái</a> ·
-  <a href="#tai-xuong">Tải xuống</a> ·
-  <a href="https://discord.gg/artcraft">Discord</a>
+  <a href="#tai-xuong">Tải xuống</a>
 </p>
 
 <br>
@@ -94,7 +80,7 @@
 
 ## <a id="cach-hoat-dong"></a>Cách hoạt động
 
-Chỉ Craft Anything vào một mục tiêu, nói điều bạn muốn, rồi nhấn Start. Nó làm việc theo bốn bước,
+Chỉ Orochi Labs vào một mục tiêu, nói điều bạn muốn, rồi nhấn Start. Nó làm việc theo bốn bước,
 hỏi bạn bằng lời lẽ đơn giản khi quyết định thuộc về bạn:
 
 1. **Tìm hiểu:** kiểm tra bản gốc: các trang của nó ở mọi độ rộng, mã nguồn, tệp tin, cách nó chạy.
@@ -131,7 +117,7 @@ Cả hai chế độ đều dùng cùng một engine.
 ## <a id="phong-sach-hay-chuyen-sau"></a>Phòng sạch hay Chuyên sâu
 
 - **Phòng sạch (Clean room)** (mặc định): không đọc bất cứ thứ gì bên trong bản gốc, không phải mã nguồn, tệp tin hay mã nguồn
-  trang. Craft Anything làm việc từ những gì bạn nhìn thấy: hình ảnh bạn thêm vào, website dưới góc nhìn của khách truy cập
+  trang. Orochi Labs làm việc từ những gì bạn nhìn thấy: hình ảnh bạn thêm vào, website dưới góc nhìn của khách truy cập
   (ảnh chụp màn hình, văn bản hiển thị, bố cục đo được, màu sắc, phông chữ và khoảng cách, menu đã mở)
   và, khi bạn cho phép, ảnh chụp cửa sổ ứng dụng. Các công cụ muốn nhìn vào bên trong sẽ bị từ chối
   và hướng dẫn cách bật chế độ Chuyên sâu.
@@ -139,9 +125,9 @@ Cả hai chế độ đều dùng cùng một engine.
   engine tích hợp (và Ghidra khi đã cài đặt), JavaScript của website được đọc và trang bắt đầu
   của nó được theo dõi, và trình dựng có thể dùng tất cả.
 
-Phòng sạch là quy tắc về những gì Craft Anything cung cấp và từ chối. Nó không phải là sandbox của hệ điều hành:
+Phòng sạch là quy tắc về những gì Orochi Labs cung cấp và từ chối. Nó không phải là sandbox của hệ điều hành:
 nó không cô lập máy tính của bạn. Một coding agent bạn chạy vẫn hành động với tư cách là bạn, và những gì nó có thể
-đọc, ghi hay chạy tùy thuộc vào quyền của chính nó. Mỗi công cụ riêng của agent mà Craft Anything có thể
+đọc, ghi hay chạy tùy thuộc vào quyền của chính nó. Mỗi công cụ riêng của agent mà Orochi Labs có thể
 từ chối thì khác nhau theo từng agent; với các công cụ của Claude Code trong trò chuyện và câu hỏi, xem
 [`docs/claude-code.md`](docs/claude-code.md).
 
@@ -157,7 +143,7 @@ Chuyển đổi trên thanh tiêu đề hoặc trong Cài đặt, bằng `settin
 ## <a id="ai"></a>AI
 
 Việc dựng cần một coding agent trên máy tính của bạn. **Claude Code** được hỗ trợ trước tiên: Craft
-Anything chạy chương trình `claude` gốc, không chỉnh sửa của bạn, dùng tài khoản đăng nhập của chính bạn; Craft Anything
+Anything chạy chương trình `claude` gốc, không chỉnh sửa của bạn, dùng tài khoản đăng nhập của chính bạn; Orochi Labs
 không bao giờ thấy hay xử lý tài khoản của bạn. Việc bạn dùng nó thuộc thỏa thuận của riêng bạn với
 Anthropic. Xem [docs/claude-code.md](docs/claude-code.md) để biết cách làm và lý do. Đã có adapter cho Codex
 nhưng chưa được kiểm chứng trên bản cài đặt thật. **GitHub Copilot** có thể dùng Copilot CLI đã cài đặt
@@ -172,14 +158,14 @@ Mỗi công cụ cũng là một lệnh con của CLI và một MCP tool, để 
 toàn bộ quá trình tái dựng mà không cần ứng dụng:
 
 ```sh
-craft-anything-cli commands                                   # every tool, by toolset
-craft-anything-cli mcp                                        # serve them to any MCP client
-craft-anything-cli rebuild https://example.com "Recreate this website"
+orochi-labs-cli commands                                   # every tool, by toolset
+orochi-labs-cli mcp                                        # serve them to any MCP client
+orochi-labs-cli rebuild https://example.com "Recreate this website"
 ```
 
 Kết quả là các bản ghi bằng chứng kèm độ tin cậy, độ bao phủ và giới hạn của chúng; kết quả lớn trả về
-bản tóm tắt trước rồi phân trang bằng `core_evidence_browse`. `craft-anything-cli setup`
-kết nối Craft Anything với các ứng dụng coding-agent.
+bản tóm tắt trước rồi phân trang bằng `core_evidence_browse`. `orochi-labs-cli setup`
+kết nối Orochi Labs với các ứng dụng coding-agent.
 
 ## <a id="ben-trong"></a>Bên trong
 
@@ -204,21 +190,21 @@ Sau đó:
 ```sh
 git clone https://github.com/storytold/craft-anything && cd craft-anything
 cargo run --release -p craft-anything                # the desktop app
-cargo install --path apps/craft-anything-cli         # the CLI, as `craft-anything-cli`
-craft-anything-cli doctor                            # checks the install, coding agents and engines
+cargo install --path apps/orochi-labs-cli         # the CLI, as `orochi-labs-cli`
+orochi-labs-cli doctor                            # checks the install, coding agents and engines
 ```
 
 Việc dựng cần một coding agent đã đăng nhập trên máy tính của bạn (xem [AI](#ai)); `doctor` sẽ cho biết
 còn thiếu gì. Tái dựng từ dòng lệnh (câu hỏi được hỏi trong terminal):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+orochi-labs-cli rebuild https://example.com "Recreate this website"
+orochi-labs-cli rebuild - "A snake game in Rust" --rounds 1
+orochi-labs-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+orochi-labs-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
-Dự án mới nằm trong `Documents/Craft Anything` (đổi trong Cài đặt → Chung). Mỗi thư mục dự án
+Dự án mới nằm trong `Documents/Orochi Labs` (đổi trong Cài đặt → Chung). Mỗi thư mục dự án
 chứa `craft.json` (yêu cầu, mục tiêu, trạng thái và lịch sử), `capture/` (những gì đã
 ghi lại từ mục tiêu), `app/` (dự án đã tạo), `checks/` (mỗi lần đối chiếu với
 bản gốc), `investigation.cany/` (bằng chứng) và `inbox/` (câu hỏi đang mở).
@@ -232,7 +218,7 @@ chỉ xóa nó khỏi danh sách.
 ## <a id="trang-thai"></a>Trạng thái
 
 > [!IMPORTANT]
-> **Trạng thái:** Craft Anything đang ở giai đoạn alpha sớm. Những gì hoạt động hôm nay, những gì mới một phần và tiếp theo là gì:
+> **Trạng thái:** Orochi Labs đang ở giai đoạn alpha sớm. Những gì hoạt động hôm nay, những gì mới một phần và tiếp theo là gì:
 >
 > - **Hoạt động hôm nay:** ứng dụng desktop (Đơn giản và Nâng cao), CLI và máy chủ MCP; quy trình
 >   Tìm hiểu → Xây dựng → Kiểm tra → Tinh chỉnh cho website, ứng dụng và trò chơi với Claude Code làm
@@ -248,7 +234,7 @@ chỉ xóa nó khỏi danh sách.
 > [docs/tool-status.md](docs/tool-status.md) có danh sách kiểm tra từng công cụ, và
 > [docs/ROADMAP.md](docs/ROADMAP.md) có kế hoạch, từng mục một. Hãy gửi issue, hoặc cho chúng tôi biết lỗi trên [Discord](https://discord.gg/artcraft).
 
-**Sử dụng có trách nhiệm.** Dùng Craft Anything với phần mềm bạn sở hữu hoặc được phép kiểm tra. Nó không bao giờ
+**Sử dụng có trách nhiệm.** Dùng Orochi Labs với phần mềm bạn sở hữu hoặc được phép kiểm tra. Nó không bao giờ
 vượt qua DRM, đăng nhập hay chống gian lận. Các bản tái dựng tái tạo bố cục, phong cách và hành vi từ bằng chứng;
 agent được dặn không sao chép logo, ảnh hay văn bản trừ khi bạn xác nhận bạn sở hữu chúng hoặc có
 quyền.
@@ -256,7 +242,7 @@ quyền.
 **Cài đặt dependency sẽ chạy mã.** Khi trình dựng cài đặt dependency của một dự án, các lệnh
 chạy trên máy tính của bạn, và các gói có thể chạy mã trong lúc cài đặt. npm chạy script cài đặt của từng gói
 theo mặc định, và script dựng của Rust cùng gói nguồn Python chạy mã thiết lập của
-riêng chúng. Craft Anything hỏi trước khi chạy một lệnh thuộc loại chưa từng thấy trong dự án này (`npm`, `cargo`…).
+riêng chúng. Orochi Labs hỏi trước khi chạy một lệnh thuộc loại chưa từng thấy trong dự án này (`npm`, `cargo`…).
 Chọn "luôn cho phép" với `npm` sẽ cho mọi lệnh npm sau đó chạy mà không hỏi, vì vậy chỉ làm vậy
 với dự án mà bạn tin tưởng dependency của nó. Để cài gói npm mà không chạy script cài đặt của chúng,
 chạy `npm install --ignore-scripts`.
@@ -280,28 +266,28 @@ Trình cài đặt và tệp thực thi đều được ký mã. Bản zip porta
 | Bản dựng | Tệp | Ghi chú |
 |---|---|---|
 | Ứng dụng, universal (Apple silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | Đã ký và notarized |
-| Công cụ dòng lệnh, universal | `craft-anything-cli-<ver>-macos-universal.zip` | Đã ký và notarized; xem bên dưới nếu macOS chặn nó |
+| Công cụ dòng lệnh, universal | `orochi-labs-cli-<ver>-macos-universal.zip` | Đã ký và notarized; xem bên dưới nếu macOS chặn nó |
 
 Các phiên bản sau 0.2.0 đã gồm công cụ dòng lệnh trong ứng dụng, nên bản dựng không cần tệp
 zip riêng. Bạn chỉ cần nó khi muốn dùng dòng lệnh mà không cần ứng dụng.
 
-Tải zip từ trình duyệt có thể dừng lại với lỗi "Apple could not verify craft-anything-cli" (một chương trình đơn lẻ
+Tải zip từ trình duyệt có thể dừng lại với lỗi "Apple could not verify orochi-labs-cli" (một chương trình đơn lẻ
 không mang theo được phiếu notarization, nên macOS phải tra cứu trực tuyến). Tải từ terminal không bị kiểm tra kiểu này,
 vì vậy hãy dùng cách sau:
 
 ```sh
 ver=0.2.0   # change this to the version you want
-curl -fLO "https://github.com/storytold/craft-anything/releases/download/v$ver/craft-anything-cli-$ver-macos-universal.zip"
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+curl -fLO "https://github.com/storytold/craft-anything/releases/download/v$ver/orochi-labs-cli-$ver-macos-universal.zip"
+ditto -x -k "orochi-labs-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "orochi-labs-cli-$ver-macos-universal/orochi-labs-cli" ~/.local/bin/
+~/.local/bin/orochi-labs-cli --version
 ```
 
-Để chạy nó chỉ bằng `craft-anything-cli`, hãy thêm `~/.local/bin` vào `PATH` của bạn.
+Để chạy nó chỉ bằng `orochi-labs-cli`, hãy thêm `~/.local/bin` vào `PATH` của bạn.
 
 Nếu bạn đã có bản sao bị chặn, hãy nhấn Done (không phải Move to Bin), rồi chạy
-`xattr -d com.apple.quarantine <path to craft-anything-cli>`, hoặc cho phép nó trong Cài đặt hệ thống →
+`xattr -d com.apple.quarantine <path to orochi-labs-cli>`, hoặc cho phép nó trong Cài đặt hệ thống →
 Quyền riêng tư & Bảo mật → Mở bằng mọi cách.
 
 #### Kiểm tra bản tải về trên Mac đã được ký và notarized
@@ -316,12 +302,12 @@ spctl --assess --type open --context context:primary-signature -v "craft-anythin
 xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
 
 # The app, after you open the disk image: the signature must verify
-codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/Craft Anything.app"
-spctl --assess --type execute --verbose "/Volumes/<disk image name>/Craft Anything.app"
+codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/Orochi Labs.app"
+spctl --assess --type execute --verbose "/Volumes/<disk image name>/Orochi Labs.app"
 
 # The command-line tool: a bare program can't carry a ticket, so macOS checks it online
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/orochi-labs-cli
+codesign -dv --verbose=4 ~/.local/bin/orochi-labs-cli 2>&1 | grep Authority
 ```
 
 Các dòng `Authority` nên nêu tên chứng chỉ "Developer ID Application". Nếu kiểm tra thất bại, đừng
@@ -341,7 +327,7 @@ RISC-V (riscv64): `craft-anything-<ver>-linux-riscv64.tar.gz`, chỉ có tarball
 
 AppImage cũng mang theo CLI: chạy `<AppImage> --cli <lệnh>` (ví dụ
 `<AppImage> --cli mcp` cho MCP client), hoặc tạo một liên kết tới AppImage với tên
-`craft-anything-cli` rồi chạy liên kết đó.
+`orochi-labs-cli` rồi chạy liên kết đó.
 
 ### FreeBSD
 
@@ -357,10 +343,6 @@ AppImage cũng mang theo CLI: chạy `<AppImage> --cli <lệnh>` (ví dụ
 
 <br>
 
-<p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Tham gia cộng đồng ArtCraft trên Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
-</p>
-
 <h3 align="center">Cùng làm ra thứ gì đó với chúng tôi</h3>
 
 <p align="center">
@@ -374,7 +356,7 @@ AppImage cũng mang theo CLI: chạy `<AppImage> --cli <lệnh>` (ví dụ
   <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
   <a href="https://getartcraft.com/">getartcraft.com</a> ·
   <a href="https://getartcraft.com/apps">Các ứng dụng Crafting</a> ·
-  <a href="https://github.com/storytold/craft-anything">Craft Anything</a>
+  <a href="https://github.com/storytold/craft-anything">Orochi Labs</a>
 </p>
 
 ---
@@ -398,14 +380,14 @@ AppImage cũng mang theo CLI: chạy `<AppImage> --cli <lệnh>` (ví dụ
 | <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Bảng tính và dữ liệu | [GitHub](https://github.com/storytold/gridcraft) | [Trang web](https://getartcraft.com/apps/gridcraft) |
 | <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | Vẽ texture 3D | [GitHub](https://github.com/storytold/texturecraft) | [Trang web](https://getartcraft.com/apps/texturecraft) |
 | <img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.materialcraft.png" alt="" width="32" height="32"> | **MaterialCraft** | Vật liệu thủ tục dựa trên node | [GitHub](https://github.com/storytold/materialcraft) | [Trang web](https://getartcraft.com/apps/materialcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | Xem bất kỳ phần mềm nào hoạt động ra sao, rồi tự dựng của riêng bạn | [GitHub](https://github.com/storytold/craft-anything) | [Trang web](https://getartcraft.com/apps/craft-anything) |
+| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Orochi Labs** | Xem bất kỳ phần mềm nào hoạt động ra sao, rồi tự dựng của riêng bạn | [GitHub](https://github.com/storytold/craft-anything) | [Trang web](https://getartcraft.com/apps/craft-anything) |
 | <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | CAD 3D tham số của Tangency Labs (ứng dụng cộng đồng) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
 
 
 ## <a id="giay-phep-va-ghi-cong"></a>Giấy phép và ghi công
 
-Craft Anything được cấp phép kép theo [MIT](LICENSE-MIT) hoặc [Apache-2.0](LICENSE-APACHE), tùy bạn chọn.
-Bản quyền (c) 2026 ArtCraft Team và các contributor của Craft Anything. Các thông báo bắt buộc có trong [NOTICE](NOTICE).
+Orochi Labs được cấp phép kép theo [MIT](LICENSE-MIT) hoặc [Apache-2.0](LICENSE-APACHE), tùy bạn chọn.
+Bản quyền (c) 2026 ArtCraft Team và các contributor của Orochi Labs. Các thông báo bắt buộc có trong [NOTICE](NOTICE).
 
 Phông chữ, biểu tượng, hình ảnh và tài sản khác đi kèm giữ giấy phép mở riêng của chúng; từng tài sản được liệt kê
 kèm tác giả, nguồn và giấy phép trong [ATTRIBUTION.md](ATTRIBUTION.md).
@@ -415,11 +397,11 @@ máy tính nhỏ.
 
 Tên ArtCraft, wordmark và logo trong [`docs/brand/`](docs/brand/) là thương hiệu của
 ArtCraft Team và không thuộc giấy phép này. Chúng chỉ được dùng nguyên vẹn, và chỉ như
-một phần của kho lưu trữ này và Craft Anything, theo [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
+một phần của kho lưu trữ này và Orochi Labs, theo [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 Fork và phiên bản sửa đổi phải gỡ bỏ chúng.
 
 <p align="center">
-  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
+  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/orochi-labs-mark.svg" width="28"></a><br>
   <sub>Được thực hiện bởi đội ngũ <a href="https://getartcraft.com/">ArtCraft</a> và cộng đồng.</sub>
 </p>
 

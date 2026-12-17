@@ -3,10 +3,6 @@ Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
-The ArtCraft name, wordmark and logos in docs/brand/ are trademarks of the ArtCraft Team. They are
-not open source and are not covered by the license above; their terms are in
-docs/brand/LICENSE-brand.txt.
-
 Third-party material
 
 This product bundles third-party material under its own licenses, listed below. The per-file
@@ -39,7 +35,6 @@ third-party licence bundle; ATTRIBUTION.md records the source and version.
 
 Builds made with craft-fonts (CRAFT_FONTS_DIR) also embed the fonts listed in ATTRIBUTION.md.
 
-Orochi Labs is a fork of Craft Anything (https://github.com/storytold/craft-anything), renamed for
-private use. The original MIT/Apache-2.0 licences and credits above stay in force. The ArtCraft
-brand assets in docs/brand/ are not part of this fork's licence and must be replaced before any
-public release.
+Orochi Labs is a fork of Craft Anything (https://github.com/storytold/craft-anything). The original MIT/Apache-2.0
+licences and credits above stay in force. The ArtCraft brand assets (logo, raven icon) were removed; the
+Orochi Labs logo and icon are original artwork under MIT OR Apache-2.0.

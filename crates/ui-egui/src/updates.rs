@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-pub const APP: App = App::new("orochi-labs", "Orochi Labs", "Build and investigate apps", "storytold/craft-anything");
+pub const APP: App = App::new("orochi-labs", "Orochi Labs", "Build and investigate apps", "jarvisinBIMD/craft-anything");
 /// The version running, as the window and Home's notice name it.
 pub(crate) const VERSION: &str = env!("CARGO_PKG_VERSION");
 

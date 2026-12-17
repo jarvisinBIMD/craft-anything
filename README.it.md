@@ -1,17 +1,8 @@
 <p align="center">
-  <a href="https://getartcraft.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/artcraft-logo-white.svg">
-      <img alt="ArtCraft" src="docs/brand/artcraft-logo.svg" width="200">
-    </picture>
-  </a>
+  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.craft-anything.png" width="128" height="128" alt="Icona di Orochi Labs: un corvo inciso su una tessera blu">
 </p>
 
-<p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.craft-anything.png" width="128" height="128" alt="Icona di Craft Anything: un corvo inciso su una tessera blu">
-</p>
-
-<h1 align="center">Craft Anything</h1>
+<h1 align="center">Orochi Labs</h1>
 
 <p align="center">
   <a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-hant.md">繁體中文</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <b>Italiano</b> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.pt.md">Português</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a>
@@ -34,11 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Unisciti alla community ArtCraft su Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
-</p>
-
-<p align="center">
-  <a href="#download"><b>Scarica Craft Anything</b></a> ·
+  <a href="#download"><b>Scarica Orochi Labs</b></a> ·
   <a href="https://getartcraft.com/">ArtCraft</a> ·
   <a href="https://getartcraft.com/apps">Tutte le Crafting Apps</a>
 </p>
@@ -46,7 +33,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/project-website.png" alt="Un progetto di sito web in Craft Anything: il check elenca le differenze ancora presenti e la somiglianza di ogni pagina, il builder indica che la sua versione è pronta, una scheda chiede il consenso prima di eseguire un comando e il piano mostra due fasi completate su quattro" width="100%">
+  <img src="docs/images/project-website.png" alt="Un progetto di sito web in Orochi Labs: il check elenca le differenze ancora presenti e la somiglianza di ogni pagina, il builder indica che la sua versione è pronta, una scheda chiede il consenso prima di eseguire un comando e il piano mostra due fasi completate su quattro" width="100%">
   <br>
   <sub>Un progetto di sito web: ogni check indica quanto il risultato somiglia all'originale, approvi le operazioni fuori dalle regole e il piano mostra cosa resta da fare.</sub>
 </p>
@@ -64,8 +51,7 @@
   <a href="#sotto-il-cofano">Sotto il cofano</a> ·
   <a href="#per-iniziare">Per iniziare</a> ·
   <a href="#status">Status</a> ·
-  <a href="#download">Download</a> ·
-  <a href="https://discord.gg/artcraft">Discord</a>
+  <a href="#download">Download</a>
 </p>
 
 <br>
@@ -95,7 +81,7 @@
 
 ## Come funziona
 
-Indica a Craft Anything cosa esaminare, descrivi cosa vuoi e premi Start. Il lavoro si svolge in quattro fasi,
+Indica a Orochi Labs cosa esaminare, descrivi cosa vuoi e premi Start. Il lavoro si svolge in quattro fasi,
 con domande in parole semplici quando una decisione spetta a te:
 
 1. **Study (Studio):** ispeziona l'originale: le pagine a ogni larghezza, il codice, i file, il comportamento a runtime.
@@ -132,7 +118,7 @@ Entrambe le modalità usano lo stesso engine.
 ## Clean room o Deep
 
 - **Clean room** (predefinita): non viene letto nulla all'interno dell'originale: né il codice, né i file, né il
-  page source. Craft Anything lavora su ciò che puoi vedere: le immagini che aggiungi, il sito web come
+  page source. Orochi Labs lavora su ciò che puoi vedere: le immagini che aggiungi, il sito web come
   lo vede un visitatore (screenshot, testo visibile, misure del layout, colori, font, spaziature e menu aperti)
   e, quando lo consenti, un'immagine della finestra dell'app. I tool che leggerebbero l'interno vengono
   bloccati e spiegano come attivare la modalità Deep.
@@ -140,10 +126,10 @@ Entrambe le modalità usano lo stesso engine.
   letti con gli engine integrati (e con Ghidra, se installato); viene letto il JavaScript di un sito web e osservata
   la sua pagina iniziale. L'agent che crea il progetto può usare tutte queste informazioni.
 
-Clean room è una regola su ciò che Craft Anything offre o rifiuta. Non è una sandbox a livello di OS:
+Clean room è una regola su ciò che Orochi Labs offre o rifiuta. Non è una sandbox a livello di OS:
 non isola il tuo computer. Un coding agent che esegui agisce comunque con i tuoi permessi; ciò che
 può leggere, scrivere o eseguire dipende dalle sue autorizzazioni. I tool propri di un agent che
-Craft Anything può bloccare variano da agent ad agent; per i tool di Claude Code nelle chat e nelle domande,
+Orochi Labs può bloccare variano da agent ad agent; per i tool di Claude Code nelle chat e nelle domande,
 consulta [`docs/claude-code.md`](docs/claude-code.md).
 
 Puoi cambiare modalità dalla barra del titolo o da Settings, con `settings_set deep_mode true`, oppure per una
@@ -158,8 +144,8 @@ singola esecuzione da CLI con `--deep` (o `--clean-room`).
 ## AI
 
 Per le build serve un coding agent sul tuo computer. **Claude Code** è il primo supportato:
-Craft Anything esegue il tuo programma `claude` originale e non modificato, che usa il tuo accesso personale;
-Craft Anything non vede né gestisce mai il tuo account. Il suo utilizzo rientra nel tuo contratto con Anthropic.
+Orochi Labs esegue il tuo programma `claude` originale e non modificato, che usa il tuo accesso personale;
+Orochi Labs non vede né gestisce mai il tuo account. Il suo utilizzo rientra nel tuo contratto con Anthropic.
 Consulta [docs/claude-code.md](docs/claude-code.md) per sapere come funziona e perché. Esiste un adapter per
 Codex, ma non è ancora stato verificato su un'installazione reale. **GitHub Copilot** può usare la tua Copilot CLI
 installata tramite ACP: accedi separatamente con `copilot login`. **Grok Build** può usare il programma `grok`
@@ -178,14 +164,14 @@ Ogni tool è anche un subcommand CLI e un tool MCP, così un agent può studiare
 o ricrearlo interamente senza passare dall'app:
 
 ```sh
-craft-anything-cli commands                                   # tutti i tool, per toolset
-craft-anything-cli mcp                                        # li espone a qualsiasi client MCP
-craft-anything-cli rebuild https://example.com "Recreate this website"
+orochi-labs-cli commands                                   # tutti i tool, per toolset
+orochi-labs-cli mcp                                        # li espone a qualsiasi client MCP
+orochi-labs-cli rebuild https://example.com "Recreate this website"
 ```
 
 I risultati sono record di evidence con la relativa confidence, la coverage e le limitazioni;
 quelli più grandi vengono restituiti prima come summary e si consultano per pagine con
-`core_evidence_browse`. `craft-anything-cli setup` collega Craft Anything alle app dei coding agent.
+`core_evidence_browse`. `orochi-labs-cli setup` collega Orochi Labs alle app dei coding agent.
 
 ## Sotto il cofano
 
@@ -211,21 +197,21 @@ Poi:
 ```sh
 git clone https://github.com/storytold/craft-anything && cd craft-anything
 cargo run --release -p craft-anything                # la desktop app
-cargo install --path apps/craft-anything-cli         # la CLI, come `craft-anything-cli`
-craft-anything-cli doctor                            # controlla installazione, coding agent ed engine
+cargo install --path apps/orochi-labs-cli         # la CLI, come `orochi-labs-cli`
+orochi-labs-cli doctor                            # controlla installazione, coding agent ed engine
 ```
 
 Per le build serve un coding agent con l'accesso effettuato sul computer (vedi [AI](#ai));
 `doctor` indica cosa manca. Puoi ricreare un progetto dalla riga di comando (le domande vengono poste nel terminale):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+orochi-labs-cli rebuild https://example.com "Recreate this website"
+orochi-labs-cli rebuild - "A snake game in Rust" --rounds 1
+orochi-labs-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+orochi-labs-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
-I nuovi progetti vengono salvati in `Documents/Craft Anything` (modificabile in Settings → General). Ogni cartella
+I nuovi progetti vengono salvati in `Documents/Orochi Labs` (modificabile in Settings → General). Ogni cartella
 di progetto contiene `craft.json` (richiesta, target, stato e cronologia), `capture/` (ciò che è stato
 registrato dall'originale), `app/` (il progetto generato), `checks/` (ogni confronto con l'originale),
 `investigation.cany/` (evidence) e `inbox/` (domande aperte).
@@ -239,7 +225,7 @@ in altre cartelle; rimuoverne uno lo toglie soltanto dall'elenco.
 ## Status
 
 > [!IMPORTANT]
-> **Status:** Craft Anything è nelle prime fasi alpha. Cosa funziona oggi, cosa è parziale e cosa arriverà:
+> **Status:** Orochi Labs è nelle prime fasi alpha. Cosa funziona oggi, cosa è parziale e cosa arriverà:
 >
 > - **Funziona oggi:** la desktop app (Simple e Advanced), la CLI e il server MCP; il flusso
 >   Study → Build → Check → Ready per siti web, app e giochi con Claude Code come builder;
@@ -257,7 +243,7 @@ in altre cartelle; rimuoverne uno lo toglie soltanto dall'elenco.
 > [docs/ROADMAP.md](docs/ROADMAP.md) il piano, punto per punto. Apri una issue oppure segnala cosa non
 > funziona su [Discord](https://discord.gg/artcraft).
 
-**Uso responsabile.** Usa Craft Anything su software di tua proprietà o che sei autorizzato a esaminare.
+**Uso responsabile.** Usa Orochi Labs su software di tua proprietà o che sei autorizzato a esaminare.
 Non aggira DRM, accessi o sistemi anti-cheat. I progetti ricreati riproducono layout, stile e comportamento
 in base alle evidence; l'agent riceve l'istruzione di non copiare loghi, foto o testi, a meno che tu non
 confermi di esserne il proprietario o di avere il permesso.
@@ -266,7 +252,7 @@ confermi di esserne il proprietario o di avere il permesso.
 i comandi vengono eseguiti sul tuo computer e i package possono eseguire codice durante l'installazione.
 Per impostazione predefinita, npm esegue gli install script di ciascun package; anche i Rust build script e i source package
 Python eseguono il proprio setup code.
-Craft Anything chiede conferma prima di eseguire un comando di un tipo non ancora usato nel progetto (`npm`, `cargo`…).
+Orochi Labs chiede conferma prima di eseguire un comando di un tipo non ancora usato nel progetto (`npm`, `cargo`…).
 Scegliere "always allow" per `npm` consente di eseguire tutti i successivi comandi npm senza altre conferme:
 fallo soltanto per un progetto delle cui dipendenze ti fidi. Per installare package npm senza i loro script,
 esegui `npm install --ignore-scripts`.
@@ -292,7 +278,7 @@ Gli installer e gli eseguibili sono code-signed. Lo zip portable conserva le imp
 | Build | File | Note |
 |---|---|---|
 | App universal (Apple Silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | Signed e notarized |
-| CLI tool universal | `craft-anything-cli-<ver>-macos-universal.zip` | Signed e notarized; richiede una verifica online, quindi preferisci la copia nell'app (vedi sotto) |
+| CLI tool universal | `orochi-labs-cli-<ver>-macos-universal.zip` | Signed e notarized; richiede una verifica online, quindi preferisci la copia nell'app (vedi sotto) |
 
 Le versioni successive alla 0.2.0 includono il tool da riga di comando nell'app, quindi per creare progetti
 non serve lo zip separato. Per usarlo dal terminale, crea un link alla copia inclusa nell'app.
@@ -300,34 +286,34 @@ non serve lo zip separato. Per usarlo dal terminale, crea un link alla copia inc
 
 ```sh
 mkdir -p ~/.local/bin
-ln -sf "/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli" ~/.local/bin/craft-anything-cli
-~/.local/bin/craft-anything-cli --version
+ln -sf "/Applications/Orochi Labs.app/Contents/MacOS/orochi-labs-cli" ~/.local/bin/orochi-labs-cli
+~/.local/bin/orochi-labs-cli --version
 ```
 
 Il comando presuppone che l'app sia in `/Applications`; se è altrove, usa il suo percorso
-(scrivi la cartella home come `$HOME`, per esempio `"$HOME/Applications/Craft Anything.app/…"`:
-`~` non viene espanso tra virgolette). `ln -sf` sostituisce un eventuale `craft-anything-cli`
+(scrivi la cartella home come `$HOME`, per esempio `"$HOME/Applications/Orochi Labs.app/…"`:
+`~` non viene espanso tra virgolette). `ln -sf` sostituisce un eventuale `orochi-labs-cli`
 già presente in `~/.local/bin`, per esempio quello dello zip. Il link smette di funzionare
 se sposti o rinomini l'app; in quel caso esegui di nuovo il comando con il nuovo percorso.
 
 Lo zip separato serve solo per usare la riga di comando senza l'app.
-Lo zip scaricato dal browser può essere bloccato con il messaggio "Apple could not verify craft-anything-cli"
+Lo zip scaricato dal browser può essere bloccato con il messaggio "Apple could not verify orochi-labs-cli"
 (un programma singolo non può portare con sé il ticket di notarization, quindi macOS deve verificarlo online).
 Un download dal terminale non viene controllato in questo modo; puoi procedere così:
 
 ```sh
 ver=0.2.0   # sostituisci con la versione desiderata
-curl -fLO "https://github.com/storytold/craft-anything/releases/download/v$ver/craft-anything-cli-$ver-macos-universal.zip"
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+curl -fLO "https://github.com/storytold/craft-anything/releases/download/v$ver/orochi-labs-cli-$ver-macos-universal.zip"
+ditto -x -k "orochi-labs-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "orochi-labs-cli-$ver-macos-universal/orochi-labs-cli" ~/.local/bin/
+~/.local/bin/orochi-labs-cli --version
 ```
 
-Per eseguirlo semplicemente come `craft-anything-cli`, aggiungi `~/.local/bin` al tuo `PATH`.
+Per eseguirlo semplicemente come `orochi-labs-cli`, aggiungi `~/.local/bin` al tuo `PATH`.
 
 Se hai già la copia bloccata, premi Fine (non Sposta nel Cestino), poi esegui
-`xattr -d com.apple.quarantine <path to craft-anything-cli>`, oppure autorizzala in Impostazioni di Sistema →
+`xattr -d com.apple.quarantine <path to orochi-labs-cli>`, oppure autorizzala in Impostazioni di Sistema →
 Privacy e sicurezza → Apri comunque.
 
 #### Verificare code signing e notarization di un download per Mac
@@ -342,12 +328,12 @@ spctl --assess --type open --context context:primary-signature -v "craft-anythin
 xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
 
 # App, dopo aver aperto la disk image: la signature deve risultare valida
-codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/Craft Anything.app"
-spctl --assess --type execute --verbose "/Volumes/<disk image name>/Craft Anything.app"
+codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/Orochi Labs.app"
+spctl --assess --type execute --verbose "/Volumes/<disk image name>/Orochi Labs.app"
 
 # CLI tool: un programma singolo non può contenere un ticket, quindi macOS lo verifica online
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/orochi-labs-cli
+codesign -dv --verbose=4 ~/.local/bin/orochi-labs-cli 2>&1 | grep Authority
 ```
 
 Le righe `Authority` devono indicare un certificato "Developer ID Application". Se una verifica fallisce,
@@ -367,7 +353,7 @@ Le build RISC-V (riscv64) sono disponibili come `craft-anything-<ver>-linux-risc
 
 L'AppImage contiene anche la CLI: esegui `<AppImage> --cli <command>` (per esempio
 `<AppImage> --cli mcp` per un client MCP), oppure crea un collegamento all'AppImage chiamato
-`craft-anything-cli` ed eseguilo.
+`orochi-labs-cli` ed eseguilo.
 
 ### FreeBSD
 
@@ -384,10 +370,6 @@ L'AppImage contiene anche la CLI: esegui `<AppImage> --cli <command>` (per esemp
 
 <br>
 
-<p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Unisciti alla community ArtCraft su Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
-</p>
-
 <h3 align="center">Vieni a creare con noi</h3>
 
 <p align="center">
@@ -401,7 +383,7 @@ L'AppImage contiene anche la CLI: esegui `<AppImage> --cli <command>` (per esemp
   <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
   <a href="https://getartcraft.com/">getartcraft.com</a> ·
   <a href="https://getartcraft.com/apps">Le Crafting Apps</a> ·
-  <a href="https://github.com/storytold/craft-anything">Craft Anything</a>
+  <a href="https://github.com/storytold/craft-anything">Orochi Labs</a>
 </p>
 
 ---
@@ -425,7 +407,7 @@ L'AppImage contiene anche la CLI: esegui `<AppImage> --cli <command>` (per esemp
 | <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Spreadsheet e dati | [GitHub](https://github.com/storytold/gridcraft) | [Sito web](https://getartcraft.com/apps/gridcraft) |
 | <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Sito web](https://getartcraft.com/apps/texturecraft) |
 | <img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.materialcraft.png" alt="" width="32" height="32"> | **MaterialCraft** | Node-based procedural materials | [GitHub](https://github.com/storytold/materialcraft) | [Sito web](https://getartcraft.com/apps/materialcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | Scopri come funziona qualsiasi software, poi crea la tua versione | [GitHub](https://github.com/storytold/craft-anything) | [Sito web](https://getartcraft.com/apps/craft-anything) |
+| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Orochi Labs** | Scopri come funziona qualsiasi software, poi crea la tua versione | [GitHub](https://github.com/storytold/craft-anything) | [Sito web](https://getartcraft.com/apps/craft-anything) |
 | <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | CAD 3D parametrico di Tangency Labs (app della community) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
 
 ### Guide italiane della community
@@ -436,8 +418,8 @@ fai riferimento alla documentazione inglese di questo progetto.
 
 ## Licenza e crediti
 
-Craft Anything è distribuito con doppia licenza [MIT](LICENSE-MIT) oppure [Apache-2.0](LICENSE-APACHE), a tua scelta.
-Copyright (c) 2026 ArtCraft Team e contributor di Craft Anything ([CONTRIBUTORS.md](CONTRIBUTORS.md)). Le note obbligatorie sono in [NOTICE](NOTICE).
+Orochi Labs è distribuito con doppia licenza [MIT](LICENSE-MIT) oppure [Apache-2.0](LICENSE-APACHE), a tua scelta.
+Copyright (c) 2026 ArtCraft Team e contributor di Orochi Labs ([CONTRIBUTORS.md](CONTRIBUTORS.md)). Le note obbligatorie sono in [NOTICE](NOTICE).
 
 Font, icone, immagini e altri asset inclusi mantengono le proprie licenze aperte; ogni asset è elencato
 con autore, fonte e licenza in [ATTRIBUTION.md](ATTRIBUTION.md).
@@ -447,10 +429,10 @@ piccola calcolatrice.
 
 Il nome ArtCraft, il wordmark e i loghi in [`docs/brand/`](docs/brand/) sono marchi dell'ArtCraft Team e non sono
 coperti da questa licenza. Possono essere usati solo senza modifiche e soltanto come parte di questo repository
-e di Craft Anything, secondo [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
+e di Orochi Labs, secondo [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 I fork e le versioni modificate devono rimuoverli.
 
 <p align="center">
-  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
+  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/orochi-labs-mark.svg" width="28"></a><br>
   <sub>Creato dal team e dalla community <a href="https://getartcraft.com/">ArtCraft</a>.</sub>
 </p>
