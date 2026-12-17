@@ -2677,13 +2677,14 @@ impl CraftApp {
                 .frame(egui::Frame::new().fill(t.chrome).inner_margin(theme::pad::GUTTER))
                 .show(ui, |ui| guard_ui(ui, "sidebar", |ui| sidebar::show(self, ui)));
             egui::CentralPanel::default().frame(egui::Frame::new().fill(t.canvas)).show(ui, |ui| {
-                guard_ui(ui, "simple", |ui| match self.state.screen {
+                theme::paint_glow(ui.painter(), ui.max_rect(), &t);
+                guard_ui(ui, "simple", |ui| if self.state.settings_open { settings_ui::screen(self, ui) } else { match self.state.screen {
                     Screen::Home | Screen::Workbench => home::show(self, ui),
                     Screen::Ask => chat::ask_screen(self, ui),
                     Screen::Project => project::show(self, ui),
                     Screen::GameFiles => game_files::show(self, ui),
                     Screen::Labs => labs_team::show(self, ui),
-                })
+                } })
             });
         } else {
             guard_ui(ui, "workbench", |ui| workbench::show(self, ui));
@@ -2936,8 +2937,55 @@ pub fn guard_ui(ui: &mut egui::Ui, what: &str, f: impl FnOnce(&mut egui::Ui)) {
     }
 }
 
+
+impl CraftApp {
+    /// Development aid: `OROCHI_SHOT=<file.ppm>|<screen>[|<tab>]` opens that screen, saves a picture
+    /// of the window a moment later and quits. Screens: home, labs, settings (tabs: general,
+    /// engines, ai, builds, plugins, safety, about). Does nothing when the variable is not set.
+    fn dev_screenshot(&mut self, ctx: &egui::Context) {
+        let Ok(spec) = std::env::var("OROCHI_SHOT") else { return };
+        let mut parts = spec.split('|');
+        let (file, screen, tab) = (parts.next().unwrap_or("shot.ppm").to_string(), parts.next().unwrap_or("home").to_string(), parts.next().unwrap_or("general").to_string());
+        let frame = ctx.data_mut(|d| {
+            let n = d.get_temp::<u32>(egui::Id::new("shot-frame")).unwrap_or(0) + 1;
+            d.insert_temp(egui::Id::new("shot-frame"), n);
+            n
+        });
+        ctx.request_repaint();
+        if frame == 2 {
+            match screen.as_str() {
+                "labs" => self.state.screen = Screen::Labs,
+                "settings" => {
+                    self.state.settings_open = true;
+                    self.state.settings_tab = match tab.as_str() {
+                        "engines" => state::SettingsTab::Engines,
+                        "ai" => state::SettingsTab::Ai,
+                        "builds" => state::SettingsTab::Builds,
+                        "plugins" => state::SettingsTab::Plugins,
+                        "safety" => state::SettingsTab::Safety,
+                        "about" => state::SettingsTab::About,
+                        _ => state::SettingsTab::General,
+                    };
+                }
+                _ => {}
+            }
+        }
+        if frame == 45 {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::ScreenshotCallback::new(move |img| {
+                let mut out = format!("P6\n{} {}\n255\n", img.width(), img.height()).into_bytes();
+                for p in &img.pixels {
+                    out.extend_from_slice(&[p.r(), p.g(), p.b()]);
+                }
+                let _ = std::fs::write(&file, out);
+                std::process::exit(0);
+            })));
+        }
+    }
+}
+
 impl eframe::App for CraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.dev_screenshot(ui.ctx());
         // This frame is being built, so the ones before it have been shown.
         if let Some(f) = self.first_frames.as_mut() {
             f.drawn += 1;

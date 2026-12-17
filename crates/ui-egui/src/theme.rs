@@ -118,6 +118,35 @@ pub const FACE_COLORS: [Color32; 4] = [
 ];
 pub const ON_FACE: Color32 = Color32::WHITE;
 
+/// A soft violet glow from the top-left corner of `rect` (dark theme only): the glass look.
+pub fn paint_glow(painter: &egui::Painter, rect: egui::Rect, t: &Tokens) {
+    if !t.dark() {
+        return;
+    }
+    let from = Color32::from_rgba_unmultiplied(0x8b, 0x5c, 0xf6, 46);
+    let clear = Color32::TRANSPARENT;
+    let mut mesh = egui::Mesh::default();
+    let size = egui::vec2(rect.width().min(900.0), rect.height().min(600.0));
+    let r = egui::Rect::from_min_size(rect.min, size);
+    mesh.colored_vertex(r.left_top(), from);
+    mesh.colored_vertex(r.right_top(), clear);
+    mesh.colored_vertex(r.right_bottom(), clear);
+    mesh.colored_vertex(r.left_bottom(), clear);
+    mesh.add_triangle(0, 1, 2);
+    mesh.add_triangle(0, 2, 3);
+    painter.add(egui::Shape::mesh(mesh));
+}
+
+/// `#rrggbb` as a colour.
+pub fn color_from_hex(s: &str) -> Option<Color32> {
+    let s = s.trim().trim_start_matches('#');
+    if s.len() != 6 {
+        return None;
+    }
+    let v = u32::from_str_radix(s, 16).ok()?;
+    Some(Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8))
+}
+
 pub const SEEN_IT: Color32 = Color32::from_rgb(0x3f, 0xb2, 0x7f);
 pub const WORKED_OUT: Color32 = Color32::from_rgb(0x5b, 0x8d, 0xef);
 pub const BEST_GUESS: Color32 = Color32::from_rgb(0xe0, 0xa2, 0x3a);

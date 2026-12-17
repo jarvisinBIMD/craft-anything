@@ -85,20 +85,7 @@ pub fn hero(app: &mut CraftApp, ui: &mut Ui, w: f32) {
     let door = if app.state.make.look { 2 } else { usize::from(app.state.make.mine) };
     // The ways in, with Simple / Advanced at the row's end (it adds no height above Start), or
     // on a line of its own when the window is too narrow for both.
-    let (picked, fits) = ui
-        .horizontal(|ui| {
-            let picked = widgets::segmented(ui, &["Make my own version", "Work on my project", "Just look inside"], door, theme::ControlSize::Large);
-            let fits = ui.available_width() >= mode_choice_width(ui);
-            if fits {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| mode_choice(app, ui));
-            }
-            (picked, fits)
-        })
-        .inner;
-    if !fits {
-        ui.add_space(theme::space::SM);
-        ui.horizontal(|ui| ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| mode_choice(app, ui)));
-    }
+    let picked = widgets::segmented(ui, &["Make my own version", "Work on my project", "Just look inside"], door, theme::ControlSize::Large);
     let d = &mut app.state.make;
     if let Some(i) = picked {
         let left = d.mine && i != 1;
@@ -124,57 +111,83 @@ pub fn hero(app: &mut CraftApp, ui: &mut Ui, w: f32) {
     }
     ui.label(theme::heading(tr("What do you want to make?"), theme::TITLE));
     ui.add_space(theme::space::SM);
-    ui.label(RichText::new(tr("Choose what to recreate, say what you want, then press Start.")).size(theme::LEAD).color(t.text_dim));
+    ui.label(RichText::new(tr("Choose what to recreate. What you want is said in the Altair chat.")).size(theme::LEAD).color(t.text_dim));
     ui.add_space(theme::space::LG);
     widgets::card(&t).inner_margin(theme::pad::ROOMY).show(ui, |ui| {
         ui.set_width(w - 50.0);
-        step_title(ui, 1, "What do you want to recreate?");
+        project_path(app, ui);
+        ui.add_space(theme::space::LG);
+        step_title(ui, 2, "What do you want to recreate?");
         ui.add_space(theme::space::MD);
         choose_target(app, ui);
         // How closely the original may be looked at: in view from the start, chosen once there is one.
         ui.add_space(theme::space::LG);
         reach_choice(app, ui);
-        ui.add_space(theme::space::LG);
-        step_title(ui, 2, "Say what you want");
         ui.add_space(theme::space::MD);
-        // The example matches the tile picked above (a "recreate this website" hint under
-        // "Start fresh" contradicts the choice).
-        let d = &app.state.make;
-        let hint = match &d.target {
-            TargetRef::Local { .. } if d.game => "For example: the same game, with a high-score table",
-            TargetRef::Local { .. } => "For example: the same app, but simpler",
-            TargetRef::Website { .. } => "For example: recreate this website",
-            TargetRef::None if d.editing_url || !d.url.is_empty() => "For example: recreate this website",
-            TargetRef::None => "For example: a website for my bakery",
-        };
-        // Websites are photographed for the builder; anything else looks right from pictures.
-        let website = matches!(resolve_target(d), TargetRef::Website { .. }) || d.editing_url;
-        let submit = request_box(app, ui, hint, (!website).then_some("Add pictures of the original (optional: screenshots help it look right)"));
-        if app.state.make.request.trim().is_empty() {
-            ui.add_space(theme::space::SM);
-            suggestions(app, ui);
+        team_line(app, ui);
+    });
+}
+
+/// "1  Project path  From Altair": the projects Altair lists, the open one first. Refresh reads
+/// the list again and goes back to the project open in Altair.
+fn project_path(app: &mut CraftApp, ui: &mut Ui) {
+    let t = Tokens::get(ui.ctx());
+    ui.horizontal(|ui| {
+        step_title(ui, 1, "Project path");
+        if craft_anything_engine::settings::altair_projects().is_some() {
+            widgets::pill(ui, &tr("From Altair"), t.accent_ink, t.accent_soft);
         }
-        engine_choices(app, ui);
-        ui.add_space(theme::space::LG);
-        ui.horizontal(|ui| {
-            crate::builders::built_by(app, ui);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let ready = !app.state.make.request.trim().is_empty()
-                    && url_problem(&app.state.make.url).is_none()
-                    && app.creating.is_none()
-                    && app.signing_in.is_none();
-                let start =
-                    ui.add(widgets::Button::new(widgets::ButtonKind::Primary, "Start").icon(Some("sparkles")).size(theme::ControlSize::Hero).enabled(ready));
-                let wait = if app.signing_in.is_some() { "Finish signing in to the site first." } else { "Say what you want first." };
-                let start = if ready { start } else { start.on_disabled_hover_text(tr(wait)) };
-                if (start.clicked() || submit) && ready {
-                    app.start_make();
+    });
+    ui.add_space(theme::space::MD);
+    let current = app.settings.projects_dir();
+    let mut list: Vec<std::path::PathBuf> = craft_anything_engine::settings::altair_projects().map(|(c, all)| std::iter::once(c).chain(all).collect()).unwrap_or_default();
+    if !list.contains(&current) {
+        list.insert(0, current.clone());
+    }
+    list.dedup();
+    let mut chosen = None;
+    let mut refresh = false;
+    ui.horizontal(|ui| {
+        let r = widgets::combo(ui, widgets::dropdown("project-path"), 420.0, current.display().to_string(), |ui| {
+            for p in &list {
+                if widgets::menu_item(ui, *p == current, p.display().to_string()).clicked() {
+                    chosen = Some(p.clone());
                 }
-            });
+            }
         });
-        // Where it's saved: secondary to Start, so under it.
-        ui.add_space(theme::space::SM);
-        crate::folders::make_line(app, ui);
+        widgets::named(r.response, &tr("Project path"));
+        refresh = widgets::secondary(ui, Some("refresh-cw"), "Refresh").clicked();
+    });
+    if let Some(p) = chosen {
+        app.settings.projects_dir = Some(p);
+        app.settings_changed();
+        app.refresh_projects();
+    }
+    if refresh {
+        app.settings.projects_dir = None;
+        app.settings_changed();
+        app.refresh_projects();
+    }
+    ui.add_space(theme::space::XS);
+    ui.label(RichText::new(tr("The list is read from Altair's open projects. Orochi Labs works inside the one you pick.")).size(theme::CAPTION).color(t.text_faint));
+}
+
+/// The faces of the Labs team and who does what, with a way to the team's screen.
+fn team_line(app: &mut CraftApp, ui: &mut Ui) {
+    let t = Tokens::get(ui.ctx());
+    let members = crate::labs_team::team(ui.ctx());
+    ui.add_space(theme::space::XS);
+    ui.separator();
+    ui.add_space(theme::space::SM);
+    ui.horizontal_wrapped(|ui| {
+        for (i, b) in members.iter().take(4).enumerate() {
+            crate::labs_team::face(ui, b, i, 24.0);
+        }
+        let who: Vec<String> = members.iter().filter(|b| b.on).map(|b| format!("{} ({})", b.name, b.phase)).collect();
+        ui.label(RichText::new(format!("{} {}.", tr("The Labs team will do it:"), who.join(", "))).size(theme::SMALL).color(t.text_faint));
+        if widgets::link_sized(ui, "Change the team", theme::SMALL).clicked() {
+            app.state.screen = crate::state::Screen::Labs;
+        }
     });
 }
 

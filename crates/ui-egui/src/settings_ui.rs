@@ -14,9 +14,30 @@ use std::path::PathBuf;
 // TextEdit width includes the compact frame: 8 points per side plus its border.
 const FRAME: f32 = 18.0;
 
-/// Draws the Settings modal and the content for its selected tab.
+/// Settings as a page in the main area (the sidebar stays): a rail of tabs and the selected tab.
+pub fn screen(app: &mut CraftApp, ui: &mut Ui) {
+    let h = (ui.available_height() - 90.0).max(280.0);
+    egui::Frame::new().inner_margin(egui::Margin::symmetric(theme::space::XL as i8, theme::space::LG as i8)).show(ui, |ui| {
+        ui.label(theme::heading(tr("Settings"), theme::TITLE));
+        ui.add_space(theme::space::MD);
+        ui.horizontal_top(|ui| {
+            ui.set_max_height(h);
+            ui.vertical(|ui| {
+                ui.set_width(theme::SETTINGS_RAIL_W);
+                tabs(app, ui, false, h);
+            });
+            ui.add_space(theme::space::SM);
+            ui.separator();
+            ui.add_space(theme::space::LG);
+            ui.vertical(|ui| page(app, ui, h));
+        });
+    });
+}
+
+/// The old Settings dialog, kept for reference; Settings is a page now (`screen`).
+#[allow(dead_code)]
 pub fn show(app: &mut CraftApp, ctx: &egui::Context) {
-    if !app.state.settings_open {
+    if true || !app.state.settings_open {
         return;
     }
     let t = Tokens::get(ctx);
@@ -228,13 +249,15 @@ fn label_from_row(resp: egui::Response, ui: &Ui) -> egui::Response {
 fn row_with_subtitle(ui: &mut Ui, title: &str, sub: &str, add: impl FnOnce(&mut Ui)) {
     let t = Tokens::get(ui.ctx());
     let narrow = ui.available_width() < theme::breakpoint::SETTINGS_LABELS;
+    // Wide pages: the label takes the left, the control sits in a column at the right, as in the design.
+    let label_w = (ui.available_width() - 400.0).clamp(theme::SETTINGS_LABEL_W, 560.0);
     // The narrow branch adds a controls container. Its descendants must keep their draft,
     // keyboard focus and cursor when moving back to the horizontal row.
     let add = |ui: &mut Ui| {
         ui.scope_builder(egui::UiBuilder::new().scope_id(egui::Id::unique(("settings-row-controls", title))), add);
     };
     let labels = |ui: &mut Ui| -> egui::Id {
-        ui.set_width(if narrow { ui.available_width() } else { theme::SETTINGS_LABEL_W });
+        ui.set_width(if narrow { ui.available_width() } else { label_w });
         let title = RichText::new(tr(title)).font(theme::medium(theme::BODY));
         // A label in a left-to-right layout doesn't wrap by default: a long translated title
         // would widen the column and push the controls right (#2857). It wraps in the column.
@@ -269,7 +292,9 @@ fn row_with_subtitle(ui: &mut Ui, title: &str, sub: &str, add: impl FnOnce(&mut 
             ui.data_mut(|d| d.remove::<Option<egui::Id>>(row_label_key()));
         });
     }
-    ui.add_space(theme::space::MD);
+    ui.add_space(theme::space::SM);
+    ui.separator();
+    ui.add_space(theme::space::SM);
 }
 
 /// A tab's row in Settings' list.
@@ -2151,7 +2176,8 @@ mod tests {
         let (short, _) = text("Short");
         let (top, bottom, left) = rows[1];
         assert!(title.height() > widgets::control_height() && title.height() >= 2.0 * short.height() - 0.5, "title {title:?} isn't wrapped ({short:?})");
-        assert!(title.width() <= theme::SETTINGS_LABEL_W + 0.5, "title {title:?} is wider than its column");
+        // The label column is as wide as the page leaves it, at most 560.
+        assert!(title.width() <= 560.5, "title {title:?} is wider than its column");
         assert!(title.top() >= top - 0.5 && title.bottom() <= bottom + 0.5, "title {title:?} outside its row {top}..{bottom}");
         assert!(clip.contains_rect(title), "title {title:?} clipped by {clip:?}");
         assert!(sub.top() >= title.bottom() - 0.5 && sub.bottom() <= bottom + 0.5, "explanation {sub:?} not below title {title:?}");

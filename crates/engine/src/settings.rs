@@ -406,7 +406,7 @@ impl Default for Settings {
             version: SETTINGS_VERSION,
             mode: Mode::Beginner,
             deep_mode: false,
-            theme: "system".into(),
+            theme: "studio".into(),
             ui_scale: None,
             renderer: RendererChoice::Automatic,
             language: String::new(),
@@ -556,6 +556,10 @@ pub fn chosen_config_dir() -> Option<PathBuf> {
 /// The project Altair has open and the projects it lists (`%APPDATA%/ANTARES/altair-projects.json`,
 /// written by Altair; `OROCHI_ALTAIR_PROJECTS` names another file). None when Altair wrote none.
 pub fn altair_projects() -> Option<(PathBuf, Vec<PathBuf>)> {
+    // The engine's own tests never read the real Altair file.
+    if cfg!(test) && std::env::var_os("OROCHI_ALTAIR_PROJECTS").is_none() {
+        return None;
+    }
     let file = std::env::var_os("OROCHI_ALTAIR_PROJECTS").map(PathBuf::from).or_else(|| dirs::config_dir().map(|d| d.join("ANTARES").join("altair-projects.json")))?;
     let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
     let current = PathBuf::from(v.get("current")?.as_str()?);
@@ -563,13 +567,50 @@ pub fn altair_projects() -> Option<(PathBuf, Vec<PathBuf>)> {
     Some((current, all))
 }
 
+/// One bot of Altair's Labs room, as Altair wrote it (`labs-team.json` beside `altair-projects.json`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct LabsBot {
+    pub id: String,
+    pub name: String,
+    pub role: String,
+    /// Lead, Study, Build, Check or Help.
+    pub phase: String,
+    pub on: bool,
+    /// `#rrggbb`, when Altair gave one.
+    pub color: Option<String>,
+    /// The face picture (JPEG or PNG bytes), when Altair gave one.
+    pub face: Option<Vec<u8>>,
+}
+
+/// The Labs team Altair wrote, or None when it wrote none (`OROCHI_LABS_TEAM` names another file).
+pub fn labs_team() -> Option<Vec<LabsBot>> {
+    use base64::Engine as _;
+    let file = std::env::var_os("OROCHI_LABS_TEAM").map(PathBuf::from).or_else(|| dirs::config_dir().map(|d| d.join("ANTARES").join("labs-team.json")))?;
+    let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
+    let text = |b: &serde_json::Value, k: &str| b.get(k).and_then(|x| x.as_str()).map(str::to_string);
+    let team: Vec<LabsBot> = v
+        .as_array()?
+        .iter()
+        .filter_map(|b| {
+            Some(LabsBot {
+                id: text(b, "id")?,
+                name: text(b, "name")?,
+                role: text(b, "role").unwrap_or_default(),
+                phase: text(b, "phase").unwrap_or_else(|| "Help".into()),
+                on: b.get("on").and_then(|x| x.as_bool()).unwrap_or(true),
+                color: text(b, "color"),
+                face: text(b, "img").and_then(|s| s.split_once(',').and_then(|(_, data)| base64::engine::general_purpose::STANDARD.decode(data.trim()).ok())),
+            })
+        })
+        .collect();
+    Some(team)
+}
+
 impl Settings {
     /// The folder new projects go in.
     pub fn projects_dir(&self) -> PathBuf {
-        if let Some((current, _)) = altair_projects() {
-            return current;
-        }
-        self.projects_dir.clone().unwrap_or_else(crate::workspace::default_projects_dir)
+        // A project picked in Orochi Labs wins; else the one Altair has open; else the default folder.
+        self.projects_dir.clone().or_else(|| altair_projects().map(|(current, _)| current)).unwrap_or_else(crate::workspace::default_projects_dir)
     }
 
     /// What the builder's questions get in a project that doesn't choose.

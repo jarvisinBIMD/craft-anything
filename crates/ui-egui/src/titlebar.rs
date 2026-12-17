@@ -225,6 +225,11 @@ pub fn show(app: &mut CraftApp, ui: &mut Ui) {
             }
             // Simple mode keeps the bar to the essentials: Settings is in the sidebar, the mode
             // switch and AI picker are in Settings, and the Clean room switch stays in view.
+            let sel = usize::from(app.mode() == Mode::Experienced);
+            if let Some(i) = widgets::segmented_scaled(ui, &["Simple", "Advanced"], sel, CONTROL - 2.0, theme::LABEL, s) {
+                app.set_mode(if i == 0 { Mode::Beginner } else { Mode::Experienced });
+            }
+            rule(ui);
             if app.beginner() {
                 deep_toggle(app, ui);
                 usage_pill(app, ui);
@@ -233,11 +238,6 @@ pub fn show(app: &mut CraftApp, ui: &mut Ui) {
             }
             if icons::button_box(ui, "settings", CONTROL * s, app.state.settings_open, "Settings").clicked() {
                 app.state.settings_open = !app.state.settings_open;
-            }
-            rule(ui);
-            let sel = usize::from(app.mode() == Mode::Experienced);
-            if let Some(i) = widgets::segmented_scaled(ui, &["Simple", "Advanced"], sel, CONTROL - 2.0, theme::LABEL, s) {
-                app.set_mode(if i == 0 { Mode::Beginner } else { Mode::Experienced });
             }
             rule(ui);
             backend_picker(app, ui);

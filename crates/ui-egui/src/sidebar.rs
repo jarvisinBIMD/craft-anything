@@ -35,7 +35,7 @@ pub fn show(app: &mut CraftApp, ui: &mut Ui) {
     // Settings sits at the bottom under a rule, as far from the window's edge as New project is
     // from the title bar; everything else scrolls above it.
     let gap = ui.spacing().item_spacing.y;
-    let top_h = (ui.available_height() - (gap + 10.0 + ROW_H + EDGE)).max(120.0);
+    let top_h = (ui.available_height() - (gap + 10.0 + ROW_H + EDGE + 40.0 + gap)).max(120.0);
     ui.allocate_ui_with_layout(Vec2::new(w, top_h), egui::Layout::top_down(egui::Align::Min), |ui| {
         ui.set_min_height(top_h);
         ui.add_space(EDGE);
@@ -52,7 +52,8 @@ pub fn show(app: &mut CraftApp, ui: &mut Ui) {
             });
         }
         let home = app.state.screen == Screen::Home;
-        if row(ui, "plus", "New project", None, home).clicked() {
+        if row(ui, "plus", "New project", None, home && !app.state.settings_open).clicked() {
+            app.state.settings_open = false;
             app.state.screen = Screen::Home;
         }
         // Advanced mode's workbench sits beside the projects, so builds stay in sight.
@@ -106,6 +107,7 @@ pub fn show(app: &mut CraftApp, ui: &mut Ui) {
                 }
             }
             if let Some(ws) = open {
+                app.state.settings_open = false;
                 app.open_workspace(ws);
             }
         });
@@ -113,6 +115,7 @@ pub fn show(app: &mut CraftApp, ui: &mut Ui) {
     ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top() + 1.0, egui::Stroke::new(1.0, t.separator));
     ui.add_space(theme::space::MD);
     if labs_card(app, ui, fold).clicked() {
+        app.state.settings_open = false;
         app.state.screen = Screen::Labs;
     }
     if row(ui, "settings", "Settings", None, app.state.settings_open).clicked() {
@@ -128,19 +131,17 @@ fn labs_card(app: &CraftApp, ui: &mut Ui, fold: bool) -> egui::Response {
     let on = app.state.screen == Screen::Labs;
     let fill = if on { t.pressed } else { theme::mix(t.raised, t.hover, h) };
     ui.painter().rect_filled(rect, t.radius, fill);
-    let n = crate::labs_team::TEAM.len();
-    let faces = if fold { 1 } else { n };
-    for (i, (name, _, _)) in crate::labs_team::TEAM.iter().take(faces).enumerate() {
-        let color = theme::FACE_COLORS[i];
+    let members = crate::labs_team::team(ui.ctx());
+    let n = members.iter().filter(|b| b.on).count();
+    let faces = if fold { 1 } else { members.len().min(4) };
+    for (i, b) in members.iter().take(faces).enumerate() {
         let c = egui::pos2(rect.left() + 18.0 + i as f32 * 14.0, rect.center().y);
-        ui.painter().circle_filled(c, 11.0, t.raised);
-        ui.painter().circle_filled(c, 10.0, color.gamma_multiply(0.85));
-        let g = widgets::label_galley(ui, &name[..1], 11.0, theme::ON_FACE);
-        ui.painter().galley_with_override_text_color(c - g.size() / 2.0, g, theme::ON_FACE);
+        ui.painter().circle_filled(c, 12.0, t.raised);
+        crate::labs_team::paint_face(ui, egui::Rect::from_center_size(c, Vec2::splat(20.0)), b, i);
     }
     if !fold {
         let g = widgets::label_galley(ui, &tr("Labs team"), theme::SMALL, t.text);
-        ui.painter().galley_with_override_text_color(egui::pos2(rect.left() + 18.0 + n as f32 * 14.0 + 22.0, rect.center().y - g.size().y / 2.0), g, t.text);
+        ui.painter().galley_with_override_text_color(egui::pos2(rect.left() + 18.0 + faces as f32 * 14.0 + 22.0, rect.center().y - g.size().y / 2.0), g, t.text);
         let badge = egui::Rect::from_center_size(egui::pos2(rect.right() - 20.0, rect.center().y), Vec2::new(24.0, 18.0));
         ui.painter().rect_filled(badge, 9.0, t.accent_soft);
         let b = widgets::label_galley(ui, &n.to_string(), theme::CAPTION, t.accent_ink);
