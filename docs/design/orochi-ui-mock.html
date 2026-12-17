@@ -76,7 +76,7 @@ h1{font-size:30px;margin:6px 0 4px;letter-spacing:-.4px}
 .card{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);border-radius:var(--r);padding:18px}
 .step{display:flex;align-items:center;gap:10px;margin:2px 0 12px;font-weight:600;font-size:16px}
 .num{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:13px;color:var(--dim)}
-.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .opts.two{grid-template-columns:1fr 1fr}
 .opt{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:var(--r2);border:1px solid var(--line);background:var(--glass);min-height:58px}
 .opt:hover{border-color:var(--line2)}
@@ -238,7 +238,7 @@ const S = {
   make: { type: 'web', url: 'https://example.com', req: 'Recreate this website', privacy: 'clean', tab: 'make', builder: 'Automatic (Claude Code)', folder: '~/Documents/Orochi Labs' },
   projects: [
     { id: 'p1', name: 'example.com', kind: 'web', status: 'Ready', done: true, likeness: 93, feed: [], steps: [3,3,3,3] },
-    { id: 'p2', name: 'Snake', kind: 'game', status: 'Running', done: false, likeness: 0, feed: [], steps: [0,0,0,0] },
+    { id: 'p2', name: 'Snake', kind: 'app', status: 'Running', done: false, likeness: 0, feed: [], steps: [0,0,0,0] },
     { id: 'p3', name: 'Notes', kind: 'app', status: 'Needs you', done: false, likeness: 71, feed: [], steps: [3,3,1,0] }
   ],
   bots: [
@@ -271,7 +271,6 @@ function render() {
     <button class="pill" id="privacy" title="Clean room reads nothing inside the original. Deep reads its code and files.">
       ${ico(S.deep ? 'flask' : 'shield')} ${S.deep ? 'Deep' : 'Clean room'} <span class="switch ${S.deep ? 'on' : ''}"></span></button>
     <span class="seg" id="modeseg"><button data-m="simple" class="${S.mode==='simple'?'on':''}">Simple</button><button data-m="advanced" class="${S.mode==='advanced'?'on':''}">Advanced</button></span>
-    <button class="ibtn" id="tset" title="Settings">${ico('gear')}</button>
     <button class="ibtn" id="thelp" title="Help">${ico('help')}</button>
     <button class="ibtn" title="Minimise">${ico('min')}</button><button class="ibtn" title="Maximise">${ico('max')}</button><button class="ibtn" title="Close">${ico('x')}</button>
   </div>
@@ -288,7 +287,6 @@ function sideHtml() {
       ${p.status==='Running'?'<span class="dot"></span>':`<span class="chip ${p.status==='Needs you'||p.status==='Interrupted'?'warn':p.status==='Ready'?'ok':''}">${p.status}</span>`}</button>`).join('') : '<div class="empty">Nothing made yet. What you make shows up here.</div>'}</div>
     <div class="bot">
       <div class="labsmini" id="labsmini" title="The Labs team (assigned in Altair Konoha)"><span class="faces">${S.bots.filter(b=>b.on).map(b=>`<img src="${AV[b.id]||''}" alt="${b.name}">`).join('')}</span><span style="flex:1">Labs team</span><span class="chip acc">${S.bots.filter(b=>b.on).length}</span></div>
-      <button class="prow" data-go="files">${ico('folder')} Game files</button>
       <button class="prow" data-go="settings">${ico('gear')} Settings</button>
     </div></aside>`;
 }
@@ -302,7 +300,6 @@ function screen() {
     case 'home': return homeHtml();
     case 'project': return projectHtml();
     case 'ask': return askHtml();
-    case 'files': return filesHtml();
     case 'bench': return benchHtml();
     case 'settings': return settingsHtml();
     case 'labs': return labsHtml();
@@ -325,10 +322,9 @@ function homeHtml() {
     <div class="row" style="margin-bottom:6px"><select class="in" id="altproj" style="max-width:520px">${S.altProjects.map(p => `<option ${p===S.altProject?'selected':''}>${esc(p)}</option>`).join('')}</select><button class="btn" id="altrefresh" title="Read the project list from Altair again">${ico('refresh')} Refresh</button></div>
     <p class="hint" style="margin:0 0 20px">The list is read from Altair's open projects. Orochi Labs works inside the one you pick.</p>
     <div class="step"><span class="num">2</span> What do you want to recreate?</div>
-    <div class="opts">${o('web','globe','A website')}${o('app','app','An app')}${o('game','game','A game')}${o('none','spark','Nothing, start fresh')}</div>
+    <div class="opts">${o('web','globe','A website')}${o('app','app','An app or game')}${o('none','spark','Nothing, start fresh')}</div>
     ${m.type === 'web' ? `<label class="f">Type the website's address:</label><input class="in" id="url" value="${esc(m.url)}" style="max-width:520px">` : ''}
-    ${m.type === 'app' ? `<label class="f">Choose the path of the app or add-in:</label><div class="row"><input class="in" id="url" placeholder="C:\\ProgramData\\Autodesk\\Revit\\Addins\\2024\\MyAddin" value="${esc(m.url)}" style="max-width:520px"><button class="btn" id="pick">${ico('folder')} Browse</button></div><p class="hint">A folder or a file. It does not have to be an .exe (for example a Revit add-in folder with its .addin and .dll files).</p>` : ''}
-    ${m.type === 'game' ? `<label class="f">Choose the game's folder:</label><div class="row"><input class="in" id="url" placeholder="D:\\Games\\Snake" value="${esc(m.url)}" style="max-width:420px"><button class="btn" id="pick">${ico('folder')} Browse</button></div><p class="hint">Rebuilds can target Unity, Unreal, Godot or plain Rust.</p>` : ''}
+    ${m.type === 'app' ? `<label class="f">Choose the path of the app, add-in or game:</label><div class="row"><input class="in" id="url" placeholder="C:\\ProgramData\\Autodesk\\Revit\\Addins\\2024\\MyAddin" value="${esc(m.url)}" style="max-width:520px"><button class="btn" id="pick">${ico('folder')} Browse</button></div><p class="hint">A folder or a file. It does not have to be an .exe: an add-in folder (for example a Revit add-in with its .addin and .dll files) or a game folder works too.</p>` : ''}
     <label class="f" style="margin-top:16px">How closely may Orochi Labs look at it? <span class="hint">For everything you make, like the switch in the title bar.</span></label>
     <div class="opts two">
       <button class="opt ${m.privacy==='clean'?'on':''}" data-priv="clean">${ico('shield')}<span><b>Clean room</b><small>Nothing inside it is read; Orochi Labs works from what you can see. Your version gets its own art.</small></span><span class="ck">${ico('check')}</span></button>
@@ -395,19 +391,13 @@ async function runProject(p) {
   render();
 }
 
-/* ---------- ask / files ---------- */
+/* ---------- ask ---------- */
 function askHtml() {
   const t = S.askTarget || 'calculator.exe';
   return `<div class="wrap"><div class="row" style="margin-bottom:6px"><span class="chip acc">Just looking</span><span class="mono">${esc(t)}</span></div><h1>Ask about it</h1><p class="sub">${S.deep ? 'Deep mode: code and files may be read.' : 'Clean room: answers come from what you can see.'}</p>
   <div class="card" id="askfeed" style="min-height:220px">${(S.ask||[]).map(m=>m).join('') || '<p class="empty">Try: "What does the % key do?"</p>'}</div>
   <div class="card" style="margin-top:12px"><textarea class="in" id="askin" placeholder="Ask a question about this target"></textarea><div class="row" style="margin-top:8px"><span class="hint" style="flex:1">Enter to send</span><button class="btn pri" id="askgo">${ico('send')} Ask</button></div></div></div>`;
 }
-function filesHtml() {
-  const rows = [['data.pak','412 MB','Archive','pictures, sounds'],['levels.bin','96 MB','Archive','maps'],['ui.assets','38 MB','Archive','menus'],['sfx.bank','12 MB','Sounds','effects']];
-  return `<div class="wrap"><h1>Game files</h1><p class="sub">Archives found in the game folder. Save pictures to use as a reference (Deep mode only).</p>
-  <div class="card"><table class="tbl"><tr><th>Name</th><th>Size</th><th>Kind</th><th>Holds</th><th></th></tr>${rows.map(r => `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><button class="btn sm" data-save="${r[0]}" ${S.deep?'':'disabled title="Turn on Deep mode"'}>Save pictures</button></td></tr>`).join('')}</table></div></div>`;
-}
-
 /* ---------- workbench ---------- */
 const FUNCS = [['_start',42,'0x401000'],['main',310,'0x401030'],['init_window',220,'0x401170'],['on_key',488,'0x401250'],['digit_key_pressed',96,'0x401440'],['operator_key_pressed',180,'0x4014a0'],['percent_key_pressed',64,'0x401a30'],['equals_key_pressed',256,'0x401a70'],['display_value',16,'0x401b00'],['display_update',140,'0x401b10'],['format_number',330,'0x401ba0'],['check_for_updates',410,'0x401cf0'],['http_get',512,'0x401e90'],['show_error',88,'0x402090']];
 const PSEUDO = { percent_key_pressed: ['void percent_key_pressed(Calc *c) {','    double v = display_value(c);','    v = v / <n>100.0</n>;   <c>// the whole trick</c>','    display_update(c, v);','}'], check_for_updates: ['void check_for_updates(void) {','    char *url = <n>"https://example.com/latest"</n>;','    http_get(url, &reply);','    if (newer(reply)) show_error(<n>"Update available"</n>);','}'] };
@@ -477,7 +467,7 @@ const toast = t => { const d = document.createElement('div'); d.className = 'toa
 const nav = (route, pid) => { S.route = route; if (pid) S.pid = pid; render(); };
 function newProject() {
   const m = S.make;
-  const name = m.type === 'web' ? m.url.replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'website' : (m.url.split(/[\\/]/).filter(Boolean).pop() || (m.type === 'game' ? 'New game' : 'New app'));
+  const name = m.type === 'web' ? m.url.replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'website' : (m.url.split(/[\\/]/).filter(Boolean).pop() || 'New app');
   const p = { id: 'p' + Date.now(), name, kind: m.type === 'none' ? 'app' : m.type, status: 'Running', feed: [], steps: [0,0,0,0], likeness: 0 };
   S.projects.unshift(p); S.pid = p.id; S.route = 'project'; render(); runProject(p);
 }
@@ -494,7 +484,6 @@ function wirePanel() {
 function wire() {
   $('#privacy').onclick = () => { S.deep = !S.deep; S.make.privacy = S.deep ? 'deep' : 'clean'; render(); toast(S.deep ? 'Deep mode: tools may read code and files' : 'Clean room: nothing inside is read'); };
   document.querySelectorAll('#modeseg button').forEach(b => b.onclick = () => { S.mode = b.dataset.m; S.route = S.mode === 'advanced' ? 'bench' : (S.route === 'bench' ? 'home' : S.route); render(); });
-  $('#tset').onclick = () => nav('settings');
   $('#thelp').onclick = () => { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box"><h3 style="margin-top:0">How it works</h3><ol><li>Study: look at the original.</li><li>Build: a coding agent builds your own version.</li><li>Check: compare with the original.</li><li>Ready: open it, or ask for changes.</li></ol><button class="btn pri" id="mclose">Got it</button></div>`; document.body.appendChild(m); $('#mclose').onclick = () => m.remove(); m.onclick = e => e.target === m && m.remove(); };
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => nav(b.dataset.go));
   document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => nav('project', b.dataset.p));
@@ -512,7 +501,7 @@ function wire() {
     const r = $('#req'); if (r) { r.oninput = () => (S.make.req = r.value); r.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); newProject(); } }; }
     const bd = $('#builder'); if (bd) { bd.value = S.make.builder; bd.onchange = () => (S.make.builder = bd.value); }
     const st = $('#start'); if (st) st.onclick = newProject;
-    const pk = $('#pick'); if (pk) pk.onclick = () => { S.make.url = S.make.type === 'game' ? 'D:\\Games\\Snake' : 'C:\\ProgramData\\Autodesk\\Revit\\Addins\\2024\\MyAddin'; render(); };
+    const pk = $('#pick'); if (pk) pk.onclick = () => { S.make.url = 'C:\\ProgramData\\Autodesk\\Revit\\Addins\\2024\\MyAddin'; render(); };
     const cf = $('#choosef'); if (cf) cf.onclick = () => { const v = prompt('Folder', S.make.folder); if (v) { S.make.folder = v; render(); } };
     const lg = $('#lookgo'); if (lg) lg.onclick = () => { S.askTarget = $('#lookin').value; S.ask = []; nav('ask'); };
   }
@@ -530,7 +519,6 @@ function wire() {
     const go = () => { const v = $('#askin').value.trim(); if (!v) return; S.ask = S.ask || []; S.ask.push(`<div class="msg me" style="margin-bottom:8px">${esc(v)}</div>`, `<div class="msg" style="margin-bottom:8px">${botMsg('Study', S.deep ? 'It divides the number on screen by 100 (function percent_key_pressed at 0x401a30).' : 'The % key shows the number divided by 100. I tried it on screen with 50 and it showed 0.5.')}</div>`); render(); };
     $('#askgo').onclick = go; $('#askin').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
   }
-  if (S.route === 'files') document.querySelectorAll('[data-save]').forEach(b => b.onclick = () => toast('Saved pictures from ' + b.dataset.save + ' (mock)'));
   if (S.route === 'bench') {
     document.querySelectorAll('[data-fn]').forEach(b => b.onclick = () => { S.bench.fn = b.dataset.fn; render(); });
     document.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { S.bench.tab = b.dataset.btab; render(); });
@@ -563,7 +551,7 @@ function wire() {
   const h = location.hash.replace('#', '');
   if (h === 'project') { S.route = 'project'; S.pid = 'p1'; }
   else if (h === 'bench') { S.mode = 'advanced'; S.route = 'bench'; }
-  else if (['settings','labs','files','ask'].includes(h)) S.route = h;
+  else if (['settings','labs','ask'].includes(h)) S.route = h;
   render();
 })();
 </script>
