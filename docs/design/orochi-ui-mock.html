@@ -20,6 +20,8 @@
   --snake:#2f9e44; --warn:#b7791f; --bad:#d63a3a; --code:#f7f5fc;
 }
 *{box-sizing:border-box}
+:root{color-scheme:dark}[data-theme=light]{color-scheme:light}
+select option{background:var(--bg2);color:var(--ink)}
 html,body{height:100%;margin:0}
 body{background:radial-gradient(1200px 700px at 15% -10%,rgba(139,92,246,.20),transparent 60%),radial-gradient(900px 600px at 100% 100%,rgba(143,227,106,.07),transparent 60%),var(--bg);color:var(--ink);font:14px/1.45 var(--font);overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -172,6 +174,7 @@ a.lnk:hover{text-decoration:underline}
 .snav button.on{background:var(--accentbg);color:var(--ink)}
 .srow{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
 .srow:last-child{border:0}
+.srow .mono{white-space:nowrap}.srow>.row{flex:none}
 .srow .d{color:var(--dim);font-size:13px;max-width:520px}
 /* labs */
 .bots{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
@@ -441,7 +444,7 @@ function settingsHtml() {
   const sw = (k, on) => `<span class="switch ${on?'on':''}" data-sw="${k}" style="cursor:pointer"></span>`;
   const T = S.setTab; let body = '';
   if (T === 'general') body = `<h2>General</h2>
-    <div class="srow"><div><b>Projects folder</b><div class="d">New projects are saved here.</div></div><div class="row"><span class="mono">${esc(S.make.folder)}</span><button class="btn sm" id="chfolder">Change</button></div></div>
+    <div class="srow"><div><b>Project folder</b><div class="d">Same as the project open in Altair. Orochi Labs works inside it; change it by switching the project in Altair.</div></div><div class="row"><span class="chip acc">From Altair</span><span class="mono">D:\\3. Vibe BIM</span><button class="btn sm" id="chfolder">Switch in Altair</button></div></div>
     <div class="srow"><div><b>Start in</b><div class="d">The mode used when the app opens.</div></div><span class="seg" id="startmode"><button class="on">Simple</button><button>Advanced</button></span></div>
     <div class="srow"><div><b>Remember my answer for existing folders</b><div class="d">When a project starts in a folder that already has files.</div></div>${sw('remember',S.sw?.remember)}</div>
     <div class="srow"><div><b>Language</b></div><select class="in" style="width:auto"><option>English</option><option>Tiếng Việt</option><option>日本語</option></select></div>`;
@@ -538,7 +541,7 @@ function wire() {
     document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.theme = b.dataset.th; render(); });
     document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { document.documentElement.style.setProperty('--accent', b.dataset.acc); document.documentElement.style.setProperty('--accent2', b.dataset.acc); toast('Accent changed'); });
     document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => toast(b.dataset.bk + ': ' + b.textContent + ' (mock)'));
-    const ch = $('#chfolder'); if (ch) ch.onclick = () => { const v = prompt('Projects folder', S.make.folder); if (v) { S.make.folder = v; render(); } };
+    const ch = $('#chfolder'); if (ch) ch.onclick = () => toast('Opens Altair > project picker (mock)');
     const ck = $('#chk'); if (ck) ck.onclick = () => toast('You have the latest version');
     document.querySelectorAll('#startmode button').forEach(b => b.onclick = () => document.querySelectorAll('#startmode button').forEach(x => x.classList.toggle('on', x === b)));
   }
