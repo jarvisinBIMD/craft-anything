@@ -445,7 +445,7 @@ function benchHtml() {
 
 /* ---------- settings ---------- */
 function settingsHtml() {
-  const tabs = [['general','General'],['ai','AI'],['look','Appearance'],['labs','Labs team'],['updates','Updates'],['about','About']];
+  const tabs = [['general','General'],['look','Appearance'],['labs','Labs team'],['updates','Updates'],['about','About']];
   const sw = (k, on) => `<span class="switch ${on?'on':''}" data-sw="${k}" style="cursor:pointer"></span>`;
   const T = S.setTab; let body = '';
   if (T === 'general') body = `<h2>General</h2>
@@ -453,8 +453,6 @@ function settingsHtml() {
     <div class="srow"><div><b>Start in</b><div class="d">The mode used when the app opens.</div></div><span class="seg" id="startmode"><button class="on">Simple</button><button>Advanced</button></span></div>
     <div class="srow"><div><b>Remember my answer for existing folders</b><div class="d">When a project starts in a folder that already has files.</div></div>${sw('remember',S.sw?.remember)}</div>
     <div class="srow"><div><b>Language</b></div><select class="in" style="width:auto"><option>English</option><option>Tiếng Việt</option><option>日本語</option></select></div>`;
-  if (T === 'ai') body = `<h2>AI</h2><p class="d" style="color:var(--dim)">Building needs a coding agent signed in on this computer.</p>
-    ${[['Claude Code','Signed in','ok'],['Codex','Not verified','warn'],['GitHub Copilot (ACP)','Sign in with copilot login','warn'],['Anthropic API','No key','']].map((a,i)=>`<div class="srow"><div><b>${a[0]}</b><div class="d"><span class="chip ${a[2]}">${a[1]}</span></div></div><div class="row"><button class="btn sm" data-bk="${a[0]}">${i===0?'Default':'Set up'}</button></div></div>`).join('')}`;
   if (T === 'look') body = `<h2>Appearance</h2>
     <div class="srow"><div><b>Theme</b><div class="d">Dark glass or light.</div></div><span class="seg" id="themeseg"><button data-th="dark" class="${S.theme==='dark'?'on':''}">Dark</button><button data-th="light" class="${S.theme==='light'?'on':''}">Light</button></span></div>
     <div class="srow"><div><b>Accent</b></div><div class="row">${['#8b5cf6','#8fe36a','#4e9bff','#ff8a5c'].map(c=>`<button class="ibtn" data-acc="${c}" style="width:26px;height:26px;background:${c};border:2px solid var(--line2)"></button>`).join('')}</div></div>
@@ -547,8 +545,7 @@ function wire() {
     document.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const k = b.dataset.sw; if (k.startsWith('bot:')) { const bt = S.bots.find(x => x.id === k.slice(4)); bt.on = !bt.on; } else { S.sw = S.sw || {}; S.sw[k] = !S.sw[k]; } render(); });
     document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.theme = b.dataset.th; render(); });
     document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { document.documentElement.style.setProperty('--accent', b.dataset.acc); document.documentElement.style.setProperty('--accent2', b.dataset.acc); toast('Accent changed'); });
-    document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => toast(b.dataset.bk + ': ' + b.textContent + ' (mock)'));
-    const ch = $('#chfolder'); if (ch) ch.onclick = () => toast('Opens Altair > project picker (mock)');
+        const ch = $('#chfolder'); if (ch) ch.onclick = () => toast('Opens Altair > project picker (mock)');
     const ck = $('#chk'); if (ck) ck.onclick = () => toast('You have the latest version');
     document.querySelectorAll('#startmode button').forEach(b => b.onclick = () => document.querySelectorAll('#startmode button').forEach(x => x.classList.toggle('on', x === b)));
   }
