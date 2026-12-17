@@ -312,11 +312,18 @@ fn general(app: &mut CraftApp, ui: &mut Ui) {
         }
     });
     let dir = app.settings.projects_dir();
-    one_control(ui, "New projects go in", &dir.display().to_string(), |ui| {
-        if widgets::secondary(ui, Some("folder-open"), "Change…").clicked() {
-            app.pick(crate::Pick::ProjectsDir);
-        }
-    });
+    // With Altair running, its open project is where projects live: changed there, not here.
+    if craft_anything_engine::settings::altair_projects().is_some() {
+        one_control(ui, "Project folder", &dir.display().to_string(), |ui| {
+            widgets::pill(ui, &tr("From Altair"), Tokens::get(ui.ctx()).accent_ink, Tokens::get(ui.ctx()).accent_soft);
+        });
+    } else {
+        one_control(ui, "New projects go in", &dir.display().to_string(), |ui| {
+            if widgets::secondary(ui, Some("folder-open"), "Change…").clicked() {
+                app.pick(crate::Pick::ProjectsDir);
+            }
+        });
+    }
     one_control(
         ui,
         "Also list projects from",

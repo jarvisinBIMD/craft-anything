@@ -109,6 +109,15 @@ pub struct Tokens {
 /// The app colour: Orochi violet. White on it passes WCAG AA; on the brighter hover violet it doesn't.
 pub const BRAND: Color32 = Color32::from_rgb(0x7a, 0x47, 0xea);
 
+/// Face colours of the Labs team (Orochimaru, Kabuto, Kidomaru, Karin) and the letter on them.
+pub const FACE_COLORS: [Color32; 4] = [
+    Color32::from_rgb(0x8b, 0x5c, 0xf6),
+    Color32::from_rgb(0x4e, 0x9b, 0xff),
+    Color32::from_rgb(0xf5, 0xb8, 0x3d),
+    Color32::from_rgb(0xff, 0x6b, 0x6b),
+];
+pub const ON_FACE: Color32 = Color32::WHITE;
+
 pub const SEEN_IT: Color32 = Color32::from_rgb(0x3f, 0xb2, 0x7f);
 pub const WORKED_OUT: Color32 = Color32::from_rgb(0x5b, 0x8d, 0xef);
 pub const BEST_GUESS: Color32 = Color32::from_rgb(0xe0, 0xa2, 0x3a);

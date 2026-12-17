@@ -20,6 +20,8 @@ pub enum Screen {
     Project,
     /// A game's archives, and saving its pictures.
     GameFiles,
+    /// The Labs team: the bots that work a Study, Build and Check.
+    Labs,
     /// Advanced mode's workbench: every tool on the open target. Projects and their builds keep
     /// their own screens beside it, so nothing being built goes out of sight.
     Workbench,

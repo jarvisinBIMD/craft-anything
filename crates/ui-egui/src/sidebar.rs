@@ -112,9 +112,42 @@ pub fn show(app: &mut CraftApp, ui: &mut Ui) {
     });
     ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top() + 1.0, egui::Stroke::new(1.0, t.separator));
     ui.add_space(theme::space::MD);
+    if labs_card(app, ui, fold).clicked() {
+        app.state.screen = Screen::Labs;
+    }
     if row(ui, "settings", "Settings", None, app.state.settings_open).clicked() {
         app.state.settings_open = !app.state.settings_open;
     }
+}
+
+/// The Labs team card: four round faces and how many are on duty.
+fn labs_card(app: &CraftApp, ui: &mut Ui, fold: bool) -> egui::Response {
+    let t = Tokens::get(ui.ctx());
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::click());
+    let h = widgets::hover_t(ui, &resp);
+    let on = app.state.screen == Screen::Labs;
+    let fill = if on { t.pressed } else { theme::mix(t.raised, t.hover, h) };
+    ui.painter().rect_filled(rect, t.radius, fill);
+    let n = crate::labs_team::TEAM.len();
+    let faces = if fold { 1 } else { n };
+    for (i, (name, _, _)) in crate::labs_team::TEAM.iter().take(faces).enumerate() {
+        let color = theme::FACE_COLORS[i];
+        let c = egui::pos2(rect.left() + 18.0 + i as f32 * 14.0, rect.center().y);
+        ui.painter().circle_filled(c, 11.0, t.raised);
+        ui.painter().circle_filled(c, 10.0, color.gamma_multiply(0.85));
+        let g = widgets::label_galley(ui, &name[..1], 11.0, theme::ON_FACE);
+        ui.painter().galley_with_override_text_color(c - g.size() / 2.0, g, theme::ON_FACE);
+    }
+    if !fold {
+        let g = widgets::label_galley(ui, &tr("Labs team"), theme::SMALL, t.text);
+        ui.painter().galley_with_override_text_color(egui::pos2(rect.left() + 18.0 + n as f32 * 14.0 + 22.0, rect.center().y - g.size().y / 2.0), g, t.text);
+        let badge = egui::Rect::from_center_size(egui::pos2(rect.right() - 20.0, rect.center().y), Vec2::new(24.0, 18.0));
+        ui.painter().rect_filled(badge, 9.0, t.accent_soft);
+        let b = widgets::label_galley(ui, &n.to_string(), theme::CAPTION, t.accent_ink);
+        ui.painter().galley_with_override_text_color(badge.center() - b.size() / 2.0, b, t.accent_ink);
+    }
+    widgets::focus_ring(ui, &resp, rect);
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// A folded section's heading: a row as tall as the open one, with something `width` wide centred.

@@ -553,9 +553,22 @@ pub fn chosen_config_dir() -> Option<PathBuf> {
         .map(|exe_dir| exe_dir.join("CraftAnythingData"))
 }
 
+/// The project Altair has open and the projects it lists (`%APPDATA%/ANTARES/altair-projects.json`,
+/// written by Altair; `OROCHI_ALTAIR_PROJECTS` names another file). None when Altair wrote none.
+pub fn altair_projects() -> Option<(PathBuf, Vec<PathBuf>)> {
+    let file = std::env::var_os("OROCHI_ALTAIR_PROJECTS").map(PathBuf::from).or_else(|| dirs::config_dir().map(|d| d.join("ANTARES").join("altair-projects.json")))?;
+    let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
+    let current = PathBuf::from(v.get("current")?.as_str()?);
+    let all = v.get("projects").and_then(|p| p.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(PathBuf::from)).collect()).unwrap_or_default();
+    Some((current, all))
+}
+
 impl Settings {
     /// The folder new projects go in.
     pub fn projects_dir(&self) -> PathBuf {
+        if let Some((current, _)) = altair_projects() {
+            return current;
+        }
         self.projects_dir.clone().unwrap_or_else(crate::workspace::default_projects_dir)
     }
 
@@ -573,7 +586,8 @@ impl Settings {
     /// Everywhere projects are listed from: the folder new projects go in, then the others, each once.
     pub fn project_locations(&self) -> Vec<PathBuf> {
         let mut v = vec![self.projects_dir()];
-        for f in &self.project_folders {
+        let from_altair = altair_projects().map(|(_, all)| all).unwrap_or_default();
+        for f in from_altair.iter().chain(&self.project_folders) {
             if !v.contains(f) {
                 v.push(f.clone());
             }

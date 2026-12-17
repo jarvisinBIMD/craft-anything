@@ -40,6 +40,7 @@ pub mod report;
 mod requests_ui;
 pub mod schema_form;
 pub mod settings_ui;
+pub mod labs_team;
 pub mod sidebar;
 pub mod slash;
 pub mod state;
@@ -2681,6 +2682,7 @@ impl CraftApp {
                     Screen::Ask => chat::ask_screen(self, ui),
                     Screen::Project => project::show(self, ui),
                     Screen::GameFiles => game_files::show(self, ui),
+                    Screen::Labs => labs_team::show(self, ui),
                 })
             });
         } else {

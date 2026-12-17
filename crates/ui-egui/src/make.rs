@@ -362,14 +362,12 @@ fn look(app: &mut CraftApp, ui: &mut Ui, w: f32) {
         }
         let tile = |icon, label, blurb| widgets::Tile { icon, label, blurb, on: false };
         let tiles = [
-            tile("app-window", "An app or a file", "See how a program works: what it does, what it talks to, what's inside."),
+            tile("app-window", "An app, add-in or game", "See how a program works: what it does, what it talks to, what's inside."),
             tile("globe", "A website", "See how a page is built: its layout, styles, scripts and the requests it makes."),
-            tile("package", "A game's files", "See what a game packs, and save its pictures as PNG files."),
         ];
         match widgets::choice_tiles(ui, &tiles, 1, 72.0) {
             Some(0) => app.pick(Pick::OpenFile),
-            Some(1) => app.state.modal = Some(crate::state::Modal::Website),
-            Some(_) => app.state.screen = crate::state::Screen::GameFiles,
+            Some(_) => app.state.modal = Some(crate::state::Modal::Website),
             None => {}
         }
     });
@@ -393,17 +391,33 @@ fn choose_target(app: &mut CraftApp, ui: &mut Ui) {
     let d = &app.state.make;
     let local = matches!(d.target, TargetRef::Local { .. }).then_some(d.game);
     let website = local.is_none() && (d.editing_url || !d.url.is_empty());
-    let scratch = local.is_none() && !website;
     let tile = |icon, label, on| widgets::Tile { icon, label, blurb: "", on };
-    let tiles = [
-        tile("globe", "A website", website),
-        tile("app-window", "An app", local == Some(false)),
-        tile("puzzle", "A game", local == Some(true)),
-        tile("sparkles", "Start fresh", scratch),
-    ];
-    let pick = widgets::choice_tiles(ui, &tiles, 4, 60.0);
+    let tiles = [tile("globe", "A website", website), tile("app-window", "An app or game", local.is_some())];
+    let pick = widgets::choice_tiles(ui, &tiles, 2, 60.0);
+    // An app can be a file or a folder (an add-in, a game): the tile opens a choice of the two.
+    let ask_id = egui::Id::new("make-app-or-game");
+    if pick == Some(1) {
+        ui.data_mut(|d| d.insert_temp(ask_id, true));
+    }
+    let asking = ui.data(|d| d.get_temp::<bool>(ask_id)).unwrap_or(false);
+    let mut chose = None;
+    if asking && pick != Some(0) {
+        ui.add_space(theme::space::SM);
+        ui.horizontal(|ui| {
+            if widgets::secondary(ui, Some("file"), "Choose a file…").clicked() {
+                chose = Some(1);
+            }
+            if widgets::secondary(ui, Some("folder-open"), "Choose a folder…").clicked() {
+                chose = Some(2);
+            }
+        });
+    }
+    if pick == Some(0) || chose.is_some() {
+        ui.data_mut(|d| d.insert_temp(ask_id, false));
+    }
+    let pick = if pick == Some(1) { None } else { pick.or(chose) };
     let m = &mut app.state.make;
-    if matches!(pick, Some(0) | Some(3)) {
+    if matches!(pick, Some(0)) {
         // A different kind of start: forget the last game's engine and the engine picked for it.
         m.found = None;
         m.builder = None;
@@ -414,12 +428,7 @@ fn choose_target(app: &mut CraftApp, ui: &mut Ui) {
             m.editing_url = true;
         }
         Some(1) => app.pick(Pick::TargetFile),
-        Some(2) => app.pick(Pick::TargetFolder),
-        Some(_) => {
-            m.target = TargetRef::None;
-            m.url.clear();
-            m.editing_url = false;
-        }
+        Some(_) => app.pick(Pick::TargetFolder),
         None => {}
     }
     let m = &mut app.state.make;
