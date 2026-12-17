@@ -560,7 +560,7 @@ pub fn altair_projects() -> Option<(PathBuf, Vec<PathBuf>)> {
     if cfg!(test) && std::env::var_os("OROCHI_ALTAIR_PROJECTS").is_none() {
         return None;
     }
-    let file = std::env::var_os("OROCHI_ALTAIR_PROJECTS").map(PathBuf::from).or_else(|| dirs::config_dir().map(|d| d.join("ANTARES").join("altair-projects.json")))?;
+    let file = std::env::var_os("OROCHI_ALTAIR_PROJECTS").map(PathBuf::from).or_else(|| altair_file("altair-projects.json"))?;
     let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
     let current = PathBuf::from(v.get("current")?.as_str()?);
     let all = v.get("projects").and_then(|p| p.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(PathBuf::from)).collect()).unwrap_or_default();
@@ -585,7 +585,7 @@ pub struct LabsBot {
 /// The Labs team Altair wrote, or None when it wrote none (`OROCHI_LABS_TEAM` names another file).
 pub fn labs_team() -> Option<Vec<LabsBot>> {
     use base64::Engine as _;
-    let file = std::env::var_os("OROCHI_LABS_TEAM").map(PathBuf::from).or_else(|| dirs::config_dir().map(|d| d.join("ANTARES").join("labs-team.json")))?;
+    let file = std::env::var_os("OROCHI_LABS_TEAM").map(PathBuf::from).or_else(|| altair_file("labs-team.json"))?;
     let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
     let text = |b: &serde_json::Value, k: &str| b.get(k).and_then(|x| x.as_str()).map(str::to_string);
     let team: Vec<LabsBot> = v

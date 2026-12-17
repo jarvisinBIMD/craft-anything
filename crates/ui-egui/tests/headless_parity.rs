@@ -181,6 +181,7 @@ const ACTIONS: &[Action] = &[
 #[rustfmt::skip]
 const PLUMBING: &[(&str, &str)] = &[
     ("dev_screenshot", "development aid: saves a picture of the window when OROCHI_SHOT is set"),
+    ("publish_live", "tells Altair what this window shows (labs-live.json); the app turns it on at start"),
     ("approval_set", "shows the project_approvals_set result for set_approval"),
     ("load_asked", "loads kept questions for open_workspace and ask_about_build"),
     ("question_done", "shows the rebuild_question_ask result for ask_about_build"),
