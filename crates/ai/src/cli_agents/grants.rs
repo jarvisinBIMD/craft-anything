@@ -228,6 +228,9 @@ mod tests {
     fn builder_run(adapter: &dyn AgentAdapter) -> (Vec<String>, Option<String>) {
         let mcp = McpCommand { command: "orochi-labs-cli".into(), args: vec!["mcp".into()], notes: Some(StdPath::new("notes").to_path_buf()) };
         let options = BackendOptions::default();
+        // A real run folder, so an adapter that writes its server into a file (DeepSeek Harness) has one to read back.
+        let run_dir = std::env::temp_dir().join("orochi-labs-grants-test");
+        std::fs::create_dir_all(&run_dir).unwrap();
         let cx = ArgsCx {
             options: &options,
             prompt: "make a game",
@@ -238,7 +241,7 @@ mod tests {
             reads_checked: false,
             question: false,
             message_file: None,
-            run_dir: None,
+            run_dir: Some(&run_dir),
         };
         (adapter.args(&cx), adapter.mcp_env(&mcp, Access::Build).ok().flatten().map(|(k, v)| format!("{k}={v}")))
     }
@@ -248,7 +251,9 @@ mod tests {
     /// in a file an argument names (the harness's overlay).
     fn carries_server(argv: &[String], env: Option<&str>, command: &str) -> bool {
         let names = |text: &str| text.contains(MCP_NAME) || text.contains(command);
-        argv.iter().any(|a| names(a)) || env.is_some_and(names) || argv.iter().any(|a| std::fs::read_to_string(a).is_ok_and(|text| names(&text)))
+        // `env` is `KEY=value`; the value may be a config file that holds the server (opencode).
+        let env_file = env.and_then(|e| e.split_once('=')).is_some_and(|(_, v)| std::fs::read_to_string(v).is_ok_and(|text| names(&text)));
+        argv.iter().any(|a| names(a)) || env.is_some_and(names) || env_file || argv.iter().any(|a| std::fs::read_to_string(a).is_ok_and(|text| names(&text)))
     }
 
     fn row_of(adapter: &dyn AgentAdapter) -> &'static Declared {
