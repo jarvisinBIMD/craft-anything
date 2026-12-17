@@ -109,6 +109,8 @@ pub fn hero(app: &mut CraftApp, ui: &mut Ui, w: f32) {
         mine(app, ui, w);
         return;
     }
+    crate::labs_job::card(app, ui);
+    ui.add_space(theme::space::LG);
     ui.label(theme::heading(tr("What do you want to make?"), theme::TITLE));
     ui.add_space(theme::space::SM);
     ui.label(RichText::new(tr("Choose what to recreate. What you want is said in the Altair chat.")).size(theme::LEAD).color(t.text_dim));

@@ -13,6 +13,9 @@ fn harness(make: impl FnOnce() -> CraftApp + 'static) -> Harness<'static, CraftA
 }
 
 fn harness_sized(size: egui::Vec2, make: impl FnOnce() -> CraftApp + 'static) -> Harness<'static, CraftApp> {
+    // Never the real Altair files of the computer the tests run on.
+    static ISOLATE: std::sync::Once = std::sync::Once::new();
+    ISOLATE.call_once(|| craft_anything_engine::settings::use_altair_dir(std::env::temp_dir().join("orochi-no-altair")));
     Harness::builder().with_size(size).with_max_steps(32).build_eframe(move |cc| {
         CraftApp::setup_context(&cc.egui_ctx);
         make()
@@ -5726,7 +5729,7 @@ fn home_follows_the_orochi_design() {
     h.get_by_label("Change the team");
     h.get_by_label("A website");
     h.get_by_label("An app or game");
-    assert!(h.query_by_label("Start").is_none(), "no Start on Home");
+    assert!(h.query_all_by_label_contains("Start").count() >= 1, "Start is on Home, off until something is chosen");
     assert!(h.query_by_label("Say what you want").is_none(), "no draft box on Home");
     assert!(h.query_by_label("Start fresh").is_none());
 }

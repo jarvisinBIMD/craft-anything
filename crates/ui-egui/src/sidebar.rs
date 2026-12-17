@@ -82,7 +82,18 @@ pub fn show(app: &mut CraftApp, ui: &mut Ui) {
         }
         ui.add_space(theme::space::XS);
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            if app.projects.is_empty() && !fold {
+            // The Labs job planned in the Altair chat: listed first, with how far its phases are.
+            let job = crate::labs_job::job(ui.ctx());
+            if let Some(j) = &job {
+                let (d, n) = crate::labs_job::progress(j);
+                let label = format!("{d}/{n}");
+                let on = app.state.screen == Screen::Home && !app.state.settings_open;
+                if row(ui, "sparkles", &j.name, Some((t.text_dim, &label, false)), on).on_hover_text(tr("Planned in the Altair chat. Open it to read the phases and set it up.")).clicked() {
+                    app.state.settings_open = false;
+                    app.state.screen = Screen::Home;
+                }
+            }
+            if app.projects.is_empty() && job.is_none() && !fold {
                 egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 8, top: 2, bottom: 2 }).show(ui, |ui| {
                     ui.label(RichText::new(tr("Nothing made yet. What you make shows up here.")).color(t.text_faint).size(theme::SMALL));
                 });

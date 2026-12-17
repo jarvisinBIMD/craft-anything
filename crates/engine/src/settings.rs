@@ -606,6 +606,94 @@ pub fn labs_team() -> Option<Vec<LabsBot>> {
     Some(team)
 }
 
+/// One task of the Labs job Altair wrote: who does it and how far its phases are.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct JobTask {
+    pub id: String,
+    pub title: String,
+    pub bot: String,
+    pub phases: Vec<String>,
+    pub done: usize,
+    pub shipped: bool,
+}
+
+/// The Labs job (`labs-job.json`, written by Altair): the project's name, its tasks and who works now.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct LabsJob {
+    pub name: String,
+    pub tasks: Vec<JobTask>,
+    /// General steps (Plan, Build, Audit...) with their state: todo, doing or done.
+    pub steps: Vec<(String, String)>,
+    /// (bot id, what it is doing) for each bot working now.
+    pub working: Vec<(String, String)>,
+}
+
+static ALTAIR_DIR: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
+
+/// Reads and writes the Labs job files in `dir` instead of Altair's folder (for tests: never the
+/// real files of the computer they run on).
+pub fn use_altair_dir(dir: PathBuf) {
+    *ALTAIR_DIR.lock().unwrap_or_else(|e| e.into_inner()) = Some(dir);
+}
+
+fn altair_file(name: &str) -> Option<PathBuf> {
+    let set = ALTAIR_DIR.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    set.or_else(|| dirs::config_dir().map(|d| d.join("ANTARES"))).map(|d| d.join(name))
+}
+
+/// The job Altair wrote, or None when there is none .
+pub fn labs_job() -> Option<LabsJob> {
+    let v: serde_json::Value = serde_json::from_slice(&std::fs::read(altair_file("labs-job.json")?).ok()?).ok()?;
+    let text = |b: &serde_json::Value, k: &str| b.get(k).and_then(|x| x.as_str()).unwrap_or_default().to_string();
+    let list = |k: &str| v.get(k).and_then(|x| x.as_array()).cloned().unwrap_or_default();
+    let tasks: Vec<JobTask> = list("features")
+        .iter()
+        .map(|f| JobTask {
+            id: text(f, "id"),
+            title: text(f, "title"),
+            bot: text(f, "bot"),
+            phases: f.get("phases").and_then(|p| p.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default(),
+            done: f.get("done").and_then(|x| x.as_u64()).unwrap_or(0) as usize,
+            shipped: f.get("shipped").and_then(|x| x.as_bool()).unwrap_or(false),
+        })
+        .collect();
+    let steps: Vec<(String, String)> = list("steps").iter().map(|s| (text(s, "title"), text(s, "status"))).collect();
+    let working = list("working").iter().map(|w| (text(w, "id"), text(w, "text"))).collect();
+    let name = text(&v, "name");
+    (!tasks.is_empty() || !steps.is_empty()).then_some(LabsJob { name: if name.is_empty() { "Labs job".into() } else { name }, tasks, steps, working })
+}
+
+/// What the person sets for the Labs job; Altair reads it before each Labs bot's turn
+/// (`labs-setup.json`).
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct LabsSetup {
+    #[serde(default)]
+    pub goal: String,
+    #[serde(default)]
+    pub target: String,
+    /// "clean" (work from what can be seen) or "deep" (read its code and files).
+    #[serde(default)]
+    pub mode: String,
+    #[serde(default)]
+    pub paused: bool,
+    /// Ids of the tasks the team should leave alone.
+    #[serde(default)]
+    pub skip: Vec<String>,
+}
+
+pub fn labs_setup() -> LabsSetup {
+    altair_file("labs-setup.json").and_then(|f| std::fs::read(f).ok()).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+pub fn write_labs_setup(setup: &LabsSetup) {
+    if let Some(f) = altair_file("labs-setup.json") {
+        if let Some(dir) = f.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(f, serde_json::to_vec(setup).unwrap_or_default());
+    }
+}
+
 impl Settings {
     /// The folder new projects go in.
     pub fn projects_dir(&self) -> PathBuf {

@@ -40,6 +40,7 @@ pub mod report;
 mod requests_ui;
 pub mod schema_form;
 pub mod settings_ui;
+pub mod labs_job;
 pub mod labs_team;
 pub mod sidebar;
 pub mod slash;
