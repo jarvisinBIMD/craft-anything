@@ -260,6 +260,7 @@ fn main() -> eframe::Result {
                 // Construct `CraftApp` first so it applies the saved interface language before
                 // `setup_context` installs the font stack.
                 let mut app = CraftApp::new(engine, hub);
+                app.publish_live();
                 CraftApp::setup_context(&cc.egui_ctx);
                 #[cfg(windows)]
                 if let renderer::Pick::Chain { set_aside: Some(s), .. } = pick {

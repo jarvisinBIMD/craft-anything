@@ -41,6 +41,7 @@ mod requests_ui;
 pub mod schema_form;
 pub mod settings_ui;
 pub mod labs_job;
+mod live;
 pub mod labs_team;
 pub mod sidebar;
 pub mod slash;
@@ -546,6 +547,8 @@ pub struct CraftApp {
     pub settings: Settings,
     /// Run once after the first frames have been drawn and shown (see [`CraftApp::after_first_frames`]).
     first_frames: Option<FirstFrames>,
+    /// Tell Altair what this window shows (`labs-live.json`); only the real app turns it on.
+    live: bool,
     /// The renderer chosen in Settings that this start set aside, as a start with it never opened
     /// the window (Windows; see [`CraftApp::renderer_choice_set_aside`]).
     pub(crate) renderer_set_aside: Option<(craft_anything_engine::settings::RendererChoice, RendererSetAside)>,
@@ -796,6 +799,7 @@ impl CraftApp {
             state: UiState::default(),
             settings,
             first_frames: None,
+            live: false,
             renderer_set_aside: None,
             persist: true,
             headless: false,
@@ -934,6 +938,11 @@ impl CraftApp {
     /// Call `done` once [`FIRST_FRAMES`] frames have been drawn and shown: the window is really up by
     /// then. eframe opens the window hidden and draws its first frame after the app is built, so
     /// a graphics driver that crashes while presenting does so after that (#74).
+    /// Starts telling Altair what this window shows (see `live`).
+    pub fn publish_live(&mut self) {
+        self.live = true;
+    }
+
     pub fn after_first_frames(&mut self, done: impl FnOnce() + Send + 'static) {
         self.first_frames = Some(FirstFrames { drawn: 0, done: Box::new(done) });
     }
@@ -2987,6 +2996,9 @@ impl CraftApp {
 impl eframe::App for CraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.dev_screenshot(ui.ctx());
+        if self.live {
+            live::publish(self, ui.ctx());
+        }
         // This frame is being built, so the ones before it have been shown.
         if let Some(f) = self.first_frames.as_mut() {
             f.drawn += 1;

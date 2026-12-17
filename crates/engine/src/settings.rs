@@ -685,6 +685,16 @@ pub fn labs_setup() -> LabsSetup {
     altair_file("labs-setup.json").and_then(|f| std::fs::read(f).ok()).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
 }
 
+/// What the running window shows now (`labs-live.json`), so the Labs bots in Altair can see the app.
+pub fn write_labs_live(json: &str) {
+    if let Some(f) = altair_file("labs-live.json") {
+        if let Some(dir) = f.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(f, json);
+    }
+}
+
 pub fn write_labs_setup(setup: &LabsSetup) {
     if let Some(f) = altair_file("labs-setup.json") {
         if let Some(dir) = f.parent() {

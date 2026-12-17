@@ -30,5 +30,10 @@ fn the_altair_job_shows_and_the_setup_is_written() {
     h.run_steps(3);
     let written = std::fs::read_to_string(&setup).expect("the setup was written");
     assert!(written.contains("\"paused\":true"), "{written}");
+    // The window tells Altair what it shows, once it is told to.
+    h.state_mut().publish_live();
+    h.run_steps(3);
+    let live = std::fs::read_to_string(dir.join("labs-live.json")).expect("the live state was written");
+    assert!(live.contains("\"projects\"") && live.contains("\"at\""), "{live}");
     let _ = std::fs::remove_dir_all(&dir);
 }
