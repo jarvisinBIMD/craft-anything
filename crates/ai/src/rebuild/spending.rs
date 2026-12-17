@@ -414,11 +414,11 @@ impl Spend {
         let cli = BUILD_BUDGET_TOOL.replace('_', "-");
         let raise = |to: Option<f64>| match to {
             Some(to) => format!(
-                "To raise the limit: craft-anything-cli {cli} --project \"{}\" --budget-usd {to}, then press Try again. Builds on a subscription or a model on your own computer don't count against it.",
+                "To raise the limit: orochi-labs-cli {cli} --project \"{}\" --budget-usd {to}, then press Try again. Builds on a subscription or a model on your own computer don't count against it.",
                 project.display()
             ),
             None => format!(
-                "The limit can't be raised further. To remove it: craft-anything-cli {cli} --project \"{}\" --no-limit, then press Try again. Builds on a subscription or a model on your own computer don't count against it.",
+                "The limit can't be raised further. To remove it: orochi-labs-cli {cli} --project \"{}\" --no-limit, then press Try again. Builds on a subscription or a model on your own computer don't count against it.",
                 project.display()
             ),
         };
@@ -436,7 +436,7 @@ impl Spend {
                     usd(limit)
                 ),
             )
-            .with_remediation("Press Try again to carry on anyway (that turn isn't counted), or choose an AI whose price Craft Anything knows."),
+            .with_remediation("Press Try again to carry on anyway (that turn isn't counted), or choose an AI whose price Orochi Labs knows."),
             Spend::ProjectUnreadable => ToolError::new(
                 ErrorCode::OverLimit,
                 format!("The build stopped: {MANIFEST} can't be read, so this project's spending limit isn't known."),
@@ -475,7 +475,7 @@ impl Spend {
                 ErrorCode::OverLimit,
                 format!("The build stopped: no price is known for the builder's AI, so its requests can't be held to this project's {} spending limit.", usd(limit)),
             )
-            .with_remediation("Set the model's price under [ai.prices] in config.toml, choose an AI whose price Craft Anything knows, or press Try again to carry on anyway."),
+            .with_remediation("Set the model's price under [ai.prices] in config.toml, choose an AI whose price Orochi Labs knows, or press Try again to carry on anyway."),
             Spend::AgentCap { limit, billed, cap } => ToolError::new(
                 ErrorCode::OverLimit,
                 format!(

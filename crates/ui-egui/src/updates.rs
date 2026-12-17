@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-pub const APP: App = App::new("craft-anything", "Craft Anything", "Build and investigate apps", "storytold/craft-anything");
+pub const APP: App = App::new("orochi-labs", "Orochi Labs", "Build and investigate apps", "storytold/craft-anything");
 /// The version running, as the window and Home's notice name it.
 pub(crate) const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -28,7 +28,7 @@ fn release_check() -> (Result<Option<Release>, String>, bool) {
 }
 
 fn fetch_release() -> Result<Option<Release>, String> {
-    Http::new(concat!("Craft Anything/", env!("CARGO_PKG_VERSION")))
+    Http::new(concat!("Orochi Labs/", env!("CARGO_PKG_VERSION")))
         .and_then(|http| craft_update::check_for_update(&APP, &http, VERSION).map_err(|error| error.to_string()))
 }
 
@@ -152,7 +152,7 @@ impl Updates {
             let install =
                 self_update::current(&APP).ok_or(tr("This installation is managed externally. Update it with its package manager or open Releases."))?;
             let platform = Platform::current().ok_or(tr("No installer is available for this platform."))?;
-            let http = Http::new(concat!("Craft Anything/", env!("CARGO_PKG_VERSION")))?;
+            let http = Http::new(concat!("Orochi Labs/", env!("CARGO_PKG_VERSION")))?;
             let paths = Paths::for_app(&APP)?;
             self_update::prepare_update(&APP, &install, &release, platform, &http, &paths, &Stop::default(), &mut |_| {}, &stable_choice, Some(VERSION))
         });
@@ -231,7 +231,7 @@ impl Updates {
                 .default_width(440.0)
                 .max_width((ctx.content_rect().width() - 32.0).max(160.0))
                 .show(ctx, |ui| {
-                    ui.label(format!("Craft Anything {VERSION}"));
+                    ui.label(format!("Orochi Labs {VERSION}"));
                     ui.label(&self.message);
                     if !safe_to_install && self.release.is_some() {
                         ui.label(tr("Save your work and stop running tasks before installing an update."));
@@ -629,7 +629,7 @@ mod tests {
 
         harness.state_mut().updates.checked(Ok(Some(newer_release())));
         harness.run_steps(3);
-        harness.get_by_label_contains(&format!("Craft Anything 99.0.0 is available (you have {VERSION})"));
+        harness.get_by_label_contains(&format!("Orochi Labs 99.0.0 is available (you have {VERSION})"));
         harness.get_by_label("Get it").click();
         harness.run_steps(3);
         assert!(harness.state().updates.open, "Get it opens the window that installs the release");

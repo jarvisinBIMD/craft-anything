@@ -5,7 +5,7 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 
 /// Folder name under each skills directory.
-pub const SKILL_DIR: &str = "craft-anything";
+pub const SKILL_DIR: &str = "orochi-labs";
 /// Bumped whenever the skill text changes.
 pub const SKILL_VERSION: &str = "2";
 /// How an installed SKILL.md identifies itself as ours.

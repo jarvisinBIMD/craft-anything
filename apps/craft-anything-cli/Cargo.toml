@@ -1,6 +1,6 @@
 [package]
 name = "craft-anything-cli"
-description = "Craft Anything on the command line: every tool, the MCP server, setup and doctor"
+description = "Orochi Labs on the command line: every tool, the MCP server, setup and doctor"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -32,3 +32,7 @@ tempfile = "3"
 [build-dependencies]
 # The DPI-aware manifest for craft-anything-cli.exe; build.rs only uses it when targeting Windows.
 winresource = "0.1"
+
+[[bin]]
+name = "orochi-labs-cli"
+path = "src/main.rs"

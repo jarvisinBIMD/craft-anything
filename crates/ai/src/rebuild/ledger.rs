@@ -140,7 +140,7 @@ fn lock(root: &Path) -> Result<std::fs::File, ToolError> {
 }
 
 /// The ledger as saved; none means no reservations. One that can't be read, or is from a newer
-/// Craft Anything, is an error: what it reserves isn't known, so it isn't written over.
+/// Orochi Labs, is an error: what it reserves isn't known, so it isn't written over.
 fn read(root: &Path) -> Result<Ledger, ToolError> {
     let path = root.join(LEDGER_FILE);
     match craft_anything_platform::fs::read_file_capped(&path, MAX_LEDGER_BYTES) {
@@ -148,7 +148,7 @@ fn read(root: &Path) -> Result<Ledger, ToolError> {
         Err(e) => Err(e),
         Ok(bytes) => match serde_json::from_slice::<Ledger>(&bytes) {
             Ok(l) if l.version <= LEDGER_VERSION => Ok(l),
-            Ok(_) => Err(ToolError::unsupported(format!("{LEDGER_FILE} was written by a newer Craft Anything."))),
+            Ok(_) => Err(ToolError::unsupported(format!("{LEDGER_FILE} was written by a newer Orochi Labs."))),
             Err(e) => Err(ToolError::invalid(format!("{LEDGER_FILE} couldn't be read: {e}"))),
         },
     }

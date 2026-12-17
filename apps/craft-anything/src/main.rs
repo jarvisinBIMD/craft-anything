@@ -1,4 +1,4 @@
-//! The Craft Anything desktop app.
+//! The Orochi Labs desktop app.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -32,13 +32,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 }
 
 fn report_launch_profile_error(error: &str) {
-    eprintln!("Craft Anything launch profile: {error}");
+    eprintln!("Orochi Labs launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         let _ = rfd::MessageDialog::new()
-            .set_title("Craft Anything Nightly")
+            .set_title("Orochi Labs Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -164,7 +164,7 @@ fn main() -> eframe::Result {
         Ok(false) => {}
         Err(e) => log::warn!("couldn't save the OpenCode Go session id: {e}"),
     }
-    // Sessions a turn left unfinished when Craft Anything was killed mid-turn (#1115): they are
+    // Sessions a turn left unfinished when Orochi Labs was killed mid-turn (#1115): they are
     // otherwise swept at the next agent turn or on uninstall, and the agent's own service can
     // resume one in the meantime. Off this thread: a delete over SSH can wait on a host that's
     // away, and a start must not wait for it.
@@ -182,7 +182,7 @@ fn main() -> eframe::Result {
     }
     log::info!("engine and AI ready; opening the window");
 
-    let window_title = if is_nightly { "Craft Anything Nightly" } else { "Craft Anything" };
+    let window_title = if is_nightly { "Orochi Labs Nightly" } else { "Orochi Labs" };
     let app_id = if is_nightly { "ai.storyteller.craft-anything.nightly-v1" } else { "ai.storyteller.craft-anything" };
     let viewport = eframe::egui::ViewportBuilder::default()
         .with_title(window_title)
@@ -321,7 +321,7 @@ fn main() -> eframe::Result {
             let retry = String::new();
             let _ = rfd::MessageDialog::new()
                 .set_level(rfd::MessageLevel::Error)
-                .set_title("Craft Anything couldn't open its window")
+                .set_title("Orochi Labs couldn't open its window")
                 .set_description(format!(
                     "{e}\n\n{}{retry} What happened is written to {}; please attach it if you report this.",
                     graphics_advice(&e.to_string()),
@@ -408,7 +408,7 @@ fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
 fn graphics_advice(error: &str) -> &'static str {
     if error.to_lowercase().contains("device is lost") {
         if cfg!(target_os = "macos") {
-            "The Mac's graphics stopped while the window opened. Install the latest macOS update, then try again. If it keeps happening, please report it with the log file (Craft Anything issue #742 covers the Metal shader case)."
+            "The Mac's graphics stopped while the window opened. Install the latest macOS update, then try again. If it keeps happening, please report it with the log file (Orochi Labs issue #742 covers the Metal shader case)."
         } else {
             "The graphics driver stopped while the window opened. Update it, then try again. If it keeps happening, set the environment variable CRAFT_ANYTHING_RENDERER=software to draw without the graphics card (slower), and start the app again."
         }
@@ -508,7 +508,7 @@ fn pick_renderer(config: &std::path::Path, last_start: Option<&str>, choice: cra
 fn relaunch(args: &[String]) -> bool {
     let started = std::env::current_exe()
         .map_err(|e| e.to_string())
-        .and_then(|exe| craft_anything_platform::process::Launch::new(&exe).args(args).label("Craft Anything").start().map_err(|e| e.to_string()));
+        .and_then(|exe| craft_anything_platform::process::Launch::new(&exe).args(args).label("Orochi Labs").start().map_err(|e| e.to_string()));
     if let Err(e) = &started {
         log::warn!("couldn't start again: {e}");
     }

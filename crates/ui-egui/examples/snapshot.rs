@@ -1,4 +1,4 @@
-//! Render the Craft Anything UI offscreen (no window) and save PNGs of the main screens.
+//! Render the Orochi Labs UI offscreen (no window) and save PNGs of the main screens.
 //!
 //! ```sh
 //! cargo run -p craft-anything-ui-egui --example snapshot -- --out-dir target/snapshots [--scale 2] [--light] [--only NAME] [--width 1440] [--height 900] [--lang fr]
@@ -43,7 +43,7 @@ fn render_then(
         egui_kittest::Harness::builder().with_size(egui::vec2(w, h)).with_pixels_per_point(scale).with_max_steps(64).wgpu().build_eframe(move |cc| {
             let mut app = make();
             // A made-up folder: the default names the account of whoever renders the pictures.
-            app.settings.projects_dir = Some(PathBuf::from("~/Documents/Craft Anything"));
+            app.settings.projects_dir = Some(PathBuf::from("~/Documents/Orochi Labs"));
             if LIGHT.load(std::sync::atomic::Ordering::Relaxed) {
                 app.settings.theme = "studio-light".into();
             }

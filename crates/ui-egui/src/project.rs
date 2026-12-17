@@ -1347,12 +1347,12 @@ pub(crate) fn command_limit_note(builder: &craft_anything_ai::BackendConfig) -> 
     let name = [("builder", builder.name.as_str())];
     Some(if grants::has_tool_server(builder) {
         trf(
-            "Craft Anything doesn't set the time limit of {builder}'s own commands, so this limit reaches only the ones it runs through Craft Anything. A command that runs long is named in the build's feed.",
+            "Orochi Labs doesn't set the time limit of {builder}'s own commands, so this limit reaches only the ones it runs through Orochi Labs. A command that runs long is named in the build's feed.",
             &name,
         )
     } else {
         trf(
-            "Craft Anything doesn't run {builder}'s commands or set their time limit, so this limit doesn't reach them. A command that runs long is named in the build's feed.",
+            "Orochi Labs doesn't run {builder}'s commands or set their time limit, so this limit doesn't reach them. A command that runs long is named in the build's feed.",
             &name,
         )
     })
@@ -1404,12 +1404,12 @@ fn limits_card(app: &mut CraftApp, ui: &mut Ui, ws: &Workspace) {
         }
         None => {}
     }
-    // Only what Craft Anything's own builder is billed on a key counts (the check's own rule).
+    // Only what Orochi Labs's own builder is billed on a key counts (the check's own rule).
     let not_counted = |b: &craft_anything_ai::BackendConfig| match craft_anything_ai::billing_of(b) {
         craft_anything_ai::Billing::ApiKey => None,
         // Over SSH, what the agent is billed to isn't checked, so the limit doesn't hold it (R5.3).
         craft_anything_ai::Billing::AgentSignIn if b.ssh_host.as_deref().is_some_and(|h| !h.trim().is_empty()) => Some(trf(
-            "{builder} runs on another computer over SSH, where Craft Anything doesn't check whether it uses an API key, so this limit doesn't hold its builds.",
+            "{builder} runs on another computer over SSH, where Orochi Labs doesn't check whether it uses an API key, so this limit doesn't hold its builds.",
             &[("builder", &b.name)],
         )),
         craft_anything_ai::Billing::AgentSignIn => Some(trf(
@@ -2314,7 +2314,7 @@ fn continue_card(app: &mut CraftApp, ui: &mut Ui, ws: &Workspace) {
     let (title, body) = if interrupted(app, ws) {
         (
             "This build stopped part-way",
-            "Craft Anything or the computer closed while it was working. Everything so far is kept; Continue picks up where it stopped.",
+            "Orochi Labs or the computer closed while it was working. Everything so far is kept; Continue picks up where it stopped.",
         )
     } else {
         ("Paused", "Everything so far is kept. Continue picks up where it stopped.")
@@ -3076,8 +3076,8 @@ mod tests {
         assert!(command_limit_note(&agent("claude-code")).is_none(), "a builder we hold to the limit has no note");
         let with_tools = command_limit_note(&agent("codex")).expect("Codex's own shell isn't limited by us");
         let without = command_limit_note(&agent("gemini-cli")).expect("nor is Gemini CLI's");
-        assert!(with_tools.contains("through Craft Anything"), "Codex's build_command_run commands keep the limit (#2973): {with_tools}");
-        assert!(!without.contains("through Craft Anything"), "a builder without our tools has no such commands: {without}");
+        assert!(with_tools.contains("through Orochi Labs"), "Codex's build_command_run commands keep the limit (#2973): {with_tools}");
+        assert!(!without.contains("through Orochi Labs"), "a builder without our tools has no such commands: {without}");
     }
 
     fn settle_conversation(app: &mut CraftApp) {

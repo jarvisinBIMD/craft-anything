@@ -286,7 +286,7 @@ fn page_height(ctx: &egui::Context) -> f32 {
 /// (egui leaves selectable labels out of Tab), for a report.
 fn about(ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
-    ui.label(theme::heading("Craft Anything", theme::SECTION));
+    ui.label(theme::heading("Orochi Labs", theme::SECTION));
     ui.add_space(theme::space::XS);
     let version = format!("{} {}", tr("Version"), env!("CARGO_PKG_VERSION"));
     ui.horizontal(|ui| {
@@ -420,7 +420,7 @@ fn general(app: &mut CraftApp, ui: &mut Ui) {
         ui,
         "Check for a new version",
         &tr(
-            "When the app opens, check quietly for a newer Craft Anything and say so on Home. The check uses the ArtCraft release catalog or GitHub. These servers can see your public IP address and other connection metadata. No answer is fine.",
+            "When the app opens, check quietly for a newer Orochi Labs and say so on Home. The check uses the ArtCraft release catalog or GitHub. These servers can see your public IP address and other connection metadata. No answer is fine.",
         ),
         |ui| {
             if widgets::toggle(ui, &mut app.settings.check_for_updates, "Check quietly").changed() {
@@ -444,17 +444,17 @@ fn renderer(app: &mut CraftApp, ui: &mut Ui) {
     use craft_anything_engine::settings::RendererChoice;
     let label = |choice: RendererChoice| if choice == RendererChoice::Automatic { tr("Automatic (recommended)") } else { tr(choice.title()) };
     let mut sub =
-        tr("Takes effect the next time Craft Anything starts. Change this only if the window flickers, stays blank or keeps the processor busy while idle.");
+        tr("Takes effect the next time Orochi Labs starts. Change this only if the window flickers, stays blank or keeps the processor busy while idle.");
     if let Some((chosen, why)) = app.renderer_set_aside.filter(|(c, _)| *c == app.settings.renderer) {
         let renderer = label(chosen);
         let said = if why == crate::RendererSetAside::NotRecorded {
             trf(
-                "Your choice of {renderer} was set aside at this start: Craft Anything couldn't save a note beside its settings, which it needs in case the window doesn't open.",
+                "Your choice of {renderer} was set aside at this start: Orochi Labs couldn't save a note beside its settings, which it needs in case the window doesn't open.",
                 &[("renderer", &renderer)],
             )
         } else {
             trf(
-                "{renderer} couldn't open the window, so it draws as Automatic would until you choose another one and start Craft Anything again.",
+                "{renderer} couldn't open the window, so it draws as Automatic would until you choose another one and start Orochi Labs again.",
                 &[("renderer", &renderer)],
             )
         };
@@ -537,7 +537,7 @@ fn engines(app: &mut CraftApp, ui: &mut Ui) {
         },
     );
     ui.add_space(theme::space::MD);
-    row(ui, "Ghidra", "Adds its decompiler to Deep mode. Craft Anything can download and set it up for you.", |ui| {
+    row(ui, "Ghidra", "Adds its decompiler to Deep mode. Orochi Labs can download and set it up for you.", |ui| {
         crate::engine_ui::ghidra_status(app, ui);
     });
     row(
@@ -548,7 +548,7 @@ fn engines(app: &mut CraftApp, ui: &mut Ui) {
     );
     ui.label(RichText::new(crate::engine_ui::ghidra_memory_guide()).color(t.text_faint).size(theme::CAPTION));
     ui.add_space(theme::space::SM);
-    row(ui, "Ghidra folder", "Leave empty to use the one Craft Anything sets up.", |ui| {
+    row(ui, "Ghidra folder", "Leave empty to use the one Orochi Labs sets up.", |ui| {
         if path_field(ui, &mut app.settings.engines.ghidra.install_dir, "Ghidra folder", "managed") {
             app.settings_changed();
         }
@@ -1745,7 +1745,7 @@ fn plugins(app: &mut CraftApp, ui: &mut Ui) {
     ui.add(
         egui::Label::new(
             RichText::new(tr(
-                "Plugins add tools Craft Anything offers as its own: MCP servers (a command or an address; read their tools after adding) or WebAssembly components (a .wasm file, which can't touch your files or the network).",
+                "Plugins add tools Orochi Labs offers as its own: MCP servers (a command or an address; read their tools after adding) or WebAssembly components (a .wasm file, which can't touch your files or the network).",
             ))
             .color(t.text_faint)
             .size(theme::CAPTION),
@@ -1922,7 +1922,7 @@ fn safety(app: &mut CraftApp, ui: &mut Ui) {
 /// now: the wording needs a native speaker's check before it joins the catalogs.
 pub(crate) fn not_loaded_warning(settings: &craft_anything_engine::Settings) -> Option<String> {
     let why = settings.not_loaded.as_deref()?;
-    Some(format!("{why}. Until that's fixed, Craft Anything uses its default settings and won't save over it."))
+    Some(format!("{why}. Until that's fixed, Orochi Labs uses its default settings and won't save over it."))
 }
 
 /// What a settings save that failed says: a line in the person's language first, then what the
@@ -2014,7 +2014,7 @@ mod tests {
     fn settings_that_didnt_load_are_said_at_startup() {
         let loaded = craft_anything_engine::Settings::default();
         assert_eq!(not_loaded_warning(&loaded), None);
-        let why = r"C:\Users\me\AppData\Roaming\Craft Anything\config.toml couldn't be read (access denied)";
+        let why = r"C:\Users\me\AppData\Roaming\Orochi Labs\config.toml couldn't be read (access denied)";
         let standing_in = craft_anything_engine::Settings { not_loaded: Some(why.into()), ..Default::default() };
         let said = not_loaded_warning(&standing_in).unwrap();
         assert!(said.contains("config.toml") && said.contains("access denied"), "{said}");

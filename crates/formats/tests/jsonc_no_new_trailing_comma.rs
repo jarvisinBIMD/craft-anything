@@ -11,9 +11,9 @@ fn removing_the_last_member_of_plain_json_leaves_no_trailing_comma() {
         // Our name twice at the end (an older copy left behind): both go.
         "{\n  \"mcpServers\": {\n    \"other\": 1,\n    \"craft-anything\": 2,\n    \"craft-anything\": 3\n  }\n}\n",
     ] {
-        let edited = parse(original, false).unwrap().remove(&["mcpServers", "craft-anything"]).unwrap();
+        let edited = parse(original, false).unwrap().remove(&["mcpServers", "orochi-labs"]).unwrap();
         let strict = parse(&edited, true).unwrap_or_else(|e| panic!("{original:?} became {edited:?}: {e}"));
-        assert_eq!(strict.get(&["mcpServers", "craft-anything"]), None);
+        assert_eq!(strict.get(&["mcpServers", "orochi-labs"]), None);
         assert!(strict.get(&["mcpServers", "other"]).is_some());
     }
     for strict in [false, true] {
@@ -28,8 +28,8 @@ fn removing_the_last_member_of_plain_json_leaves_no_trailing_comma() {
 fn trailing_comma_style_is_kept_both_ways() {
     let original = "{\n  \"servers\": {\n    \"other\": {\"command\": \"o\"}, // keep me\n  },\n}\n";
     let doc = parse(original, false).unwrap();
-    let added = doc.set(&["servers", "craft-anything"], &json!({"command": "c"})).unwrap();
+    let added = doc.set(&["servers", "orochi-labs"], &json!({"command": "c"})).unwrap();
     assert!(added.contains("\"command\": \"c\"\n    },\n  },"), "{added}");
-    let removed = parse(&added, false).unwrap().remove(&["servers", "craft-anything"]).unwrap();
+    let removed = parse(&added, false).unwrap().remove(&["servers", "orochi-labs"]).unwrap();
     assert_eq!(removed, original);
 }

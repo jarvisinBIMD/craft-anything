@@ -131,7 +131,7 @@ struct Job {
 
 fn job(ctx: &Ctx<'_>) -> Result<Job, ToolError> {
     // First: outside a project no keys are loaded, so "no key" would be wrong for a saved one (#923).
-    let not_project = || ToolError::new(ErrorCode::FeatureMissing, "Assets can only be generated inside a Craft Anything project.");
+    let not_project = || ToolError::new(ErrorCode::FeatureMissing, "Assets can only be generated inside a Orochi Labs project.");
     let inbox = inbox(ctx).ok_or_else(not_project)?;
     let ws = workspace_of(&inbox).ok_or_else(not_project)?;
     let keys = ctx.session.ext.get::<AssetKeys>().unwrap_or_default();
@@ -215,7 +215,7 @@ fn save_path(ws: &Workspace, save_as: &str, ext: &str) -> Result<(PathBuf, Strin
         return Err(ToolError::invalid("save_as leads outside app/ through a link; save it somewhere else inside app/"));
     }
     if is_record(ws, &path) {
-        return Err(ToolError::invalid("save_as must not be one of Craft Anything's own records; save it in a folder of the app such as Assets/"));
+        return Err(ToolError::invalid("save_as must not be one of Orochi Labs's own records; save it in a folder of the app such as Assets/"));
     }
     if path.is_dir() {
         return Err(ToolError::invalid(format!("save_as names a folder; give a file path inside it ending in .{ext}")));
@@ -227,7 +227,7 @@ fn save_path(ws: &Workspace, save_as: &str, ext: &str) -> Result<(PathBuf, Strin
     Ok((path, shown))
 }
 
-/// One of Craft Anything's own records (which sit beside the person's files when the app is the
+/// One of Orochi Labs's own records (which sit beside the person's files when the app is the
 /// project folder): as [`Workspace::is_own_record`] finds them, or named in another letter case,
 /// as written or where links really take it, since macOS and Windows ignore case.
 fn is_record(ws: &Workspace, path: &Path) -> bool {
@@ -498,7 +498,7 @@ mod tests {
         for plain in ["Assets/new/deeper/sky~a.png", "Assets/v1.2/sky.png"] {
             assert!(save_path(&w, plain, "png").is_ok(), "{plain}");
         }
-        // The app is the project folder: Craft Anything's records sit beside it.
+        // The app is the project folder: Orochi Labs's records sit beside it.
         let d = tempfile::tempdir().unwrap();
         std::fs::write(d.path().join("index.html"), "<p>hi</p>").unwrap();
         let w = Workspace::create_at(d.path(), "Site", "x", TargetRef::None, Some(crate::workspace::ExistingFiles::Edit)).unwrap();
@@ -799,7 +799,7 @@ mod tests {
         let err =
             e.call("assets_image_generate", json!({"prompt": "a crate", "save_as": "crate.png"}), crate::CallOptions::new(crate::Caller::Cli)).err().unwrap();
         assert_eq!(err.code, ErrorCode::FeatureMissing);
-        assert!(err.message.contains("inside a Craft Anything project"), "{}", err.message);
+        assert!(err.message.contains("inside a Orochi Labs project"), "{}", err.message);
     }
 
     #[test]

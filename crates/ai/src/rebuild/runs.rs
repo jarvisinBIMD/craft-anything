@@ -317,10 +317,10 @@ mod tests {
         let hub = hub();
         let mut set = RunSet::new(1).with_starter(Box::new(|_, _, _| panic!("the starter must not run")));
         let error = set.start(&hub, ws.clone(), RunOptions::default()).unwrap_err();
-        assert!(error.message.contains("newer Craft Anything"), "{error:?}");
+        assert!(error.message.contains("newer Orochi Labs"), "{error:?}");
         assert_eq!((set.active(), set.position(&ws.root)), (0, None), "nothing started or queued");
         let direct = RebuildRun::start(&hub, ws, RunOptions::default());
-        assert!(matches!(direct, Err(e) if e.message.contains("newer Craft Anything")), "a direct start is refused too");
+        assert!(matches!(direct, Err(e) if e.message.contains("newer Orochi Labs")), "a direct start is refused too");
     }
 
     #[test]

@@ -38,7 +38,7 @@ pub fn ensure_dir(root: &Path) -> Result<PathBuf, ToolError> {
     let metadata = std::fs::symlink_metadata(&inbox).map_err(|error| ToolError::io(inbox.display(), error))?;
     if !metadata.is_dir() || metadata.file_type().is_symlink() {
         return Err(ToolError::invalid("This project's inbox isn't a regular directory.")
-            .with_remediation("Move it out of the way and try again; Craft Anything won't write through a link."));
+            .with_remediation("Move it out of the way and try again; Orochi Labs won't write through a link."));
     }
     Ok(inbox)
 }

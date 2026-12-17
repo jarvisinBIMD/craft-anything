@@ -429,7 +429,7 @@ mod tests {
             for kind in ["item.started", "item.completed"] {
                 let previous = visible_plan(log.items()).map(<[PlanStep]>::to_vec);
                 let line = json!({"type": kind, "item": {
-                    "id": id, "type": "mcp_tool_call", "server": "craft-anything", "tool": "build_checklist",
+                    "id": id, "type": "mcp_tool_call", "server": "orochi-labs", "tool": "build_checklist",
                     "arguments": {"todos": [
                         {"content": "Draw the clock", "status": status},
                         {"content": "Check the hands", "status": "pending"}

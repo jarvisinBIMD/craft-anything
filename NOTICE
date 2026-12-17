@@ -38,3 +38,8 @@ built in through craft-image-codecs, is (MIT OR Apache-2.0) AND IJG. Its licence
 third-party licence bundle; ATTRIBUTION.md records the source and version.
 
 Builds made with craft-fonts (CRAFT_FONTS_DIR) also embed the fonts listed in ATTRIBUTION.md.
+
+Orochi Labs is a fork of Craft Anything (https://github.com/storytold/craft-anything), renamed for
+private use. The original MIT/Apache-2.0 licences and credits above stay in force. The ArtCraft
+brand assets in docs/brand/ are not part of this fork's licence and must be replaced before any
+public release.

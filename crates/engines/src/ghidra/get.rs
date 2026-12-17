@@ -14,7 +14,7 @@ pub const ID: &str = "ghidra";
 /// The engine store folder the Java for Ghidra is unpacked into; the Java runtime engine is found
 /// there too (the engine table's `Install::Guided::folder`).
 pub const JAVA_FOLDER: &str = "jdk";
-/// The Ghidra release Craft Anything installs (it needs Java 25).
+/// The Ghidra release Orochi Labs installs (it needs Java 25).
 pub const VERSION: &str = "12.2";
 /// What the person downloads, for the question we ask first (Ghidra 543 MB + Java 120–140 MB,
 /// rounded up to the next 10 MB).

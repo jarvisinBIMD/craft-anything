@@ -1717,7 +1717,7 @@ fn a_registered_kind_is_chosen_from_its_words_and_brings_its_checks() {
 }
 
 /// An OpenCode builder kept its own progress notes in inbox/build-progress.json, which stopped every
-/// run after it: every brief names Craft Anything's records, by the names the workspace uses.
+/// run after it: every brief names Orochi Labs's records, by the names the workspace uses.
 #[test]
 fn every_brief_names_the_records_a_builder_must_not_write() {
     use craft_anything_engine::workspace::{MANIFEST, OWN_NAMES, progress::BUILD_PROGRESS_FILE};
@@ -1725,7 +1725,7 @@ fn every_brief_names_the_records_a_builder_must_not_write() {
     for k in ["app", "game", "website"] {
         let ws = Workspace::create(d.path(), k, "A thing", TargetRef::None).unwrap();
         let b = brief(&ws, k, false, false, None, false, None);
-        let records = format!("Craft Anything's own records there ({MANIFEST}, {}, everything in inbox/)", craft_anything_engine::feed::FEED_FILE);
+        let records = format!("Orochi Labs's own records there ({MANIFEST}, {}, everything in inbox/)", craft_anything_engine::feed::FEED_FILE);
         assert!(b.contains(&records), "{k}: {b}");
     }
     assert!(BUILD_PROGRESS_FILE.starts_with("inbox/") && OWN_NAMES.contains(&"inbox"), "the brief's inbox/ is where the record is");
@@ -1903,7 +1903,7 @@ fn other_pages_of_the_same_site_are_picked_from_its_links() {
     let d = tempfile::tempdir().unwrap();
     let ws = Workspace::create(d.path(), "Shop", "Clone it", TargetRef::Website { url: "https://shop.example.com/".into() }).unwrap();
     let cx = |ws| BriefCx { ws, deep: false, ghidra: false, editor: None, assets: false, image_model: None, sees_pictures: true, sandboxed: false };
-    // #1590: and it always says how to run the site without Craft Anything.
+    // #1590: and it always says how to run the site without Orochi Labs.
     assert_eq!(kinds::WebsiteKind.brief_sections(&cx(&ws)), [kinds::website::HOW_TO_RUN]);
     std::fs::create_dir_all(ws.capture_dir()).unwrap();
     std::fs::write(ws.capture_dir().join(ROUTES_FILE), serde_json::to_vec(&r).unwrap()).unwrap();
@@ -2513,7 +2513,7 @@ mod picking_up_a_build {
             }
         };
         assert!(!finished.0, "{finished:?}");
-        assert!(finished.1.contains("craft-anything-cli"), "{finished:?}");
+        assert!(finished.1.contains("orochi-labs-cli"), "{finished:?}");
         assert_eq!(prompts_given(&b), 0, "the agent was asked anyway");
         assert!(!studied(&feed::load(&Workspace::open(&ws.root).unwrap())), "it studied first");
     }
@@ -3959,7 +3959,7 @@ fn a_failed_last_run_reset_is_returned() {
     let future = ProjectUsage { version: USAGE_VERSION + 1, last_run: Some(RunUsage::default()), ..ProjectUsage::default() };
     std::fs::write(ws.root.join(USAGE_FILE), serde_json::to_vec(&future).unwrap()).unwrap();
     let error = clear_last_run(&ws.root).unwrap_err();
-    assert!(error.message.contains("newer Craft Anything"), "{error:?}");
+    assert!(error.message.contains("newer Orochi Labs"), "{error:?}");
 }
 
 /// #2429: a coding agent's builder gets the project's own command limit when it set one lower than
@@ -4442,7 +4442,7 @@ fn a_resumed_game_builder_hears_the_asset_choice_as_it_is_now() {
 fn a_resumed_api_builder_waits_for_the_runs_check() {
     let app = kind("app");
     for prompt in [super::follow_up("bigger title", app.as_ref(), true), continue_prompt(app.as_ref(), true)] {
-        assert!(prompt.contains("Craft Anything checks your build after your turn"), "{prompt}");
+        assert!(prompt.contains("Orochi Labs checks your build after your turn"), "{prompt}");
         assert!(!prompt.contains("rebuild_check"), "{prompt}");
     }
 }
@@ -5821,7 +5821,7 @@ fn the_builders_conversation_travels_with_the_project() {
     let handoff = crate::cli_agents::AgentAdapter::handoff(&adapter, &kept_session(&ws).unwrap(), HANDOFF_CHARS);
     let first = resumed_elsewhere("THE BRIEF", "Last summary.", handoff.as_deref());
     assert!(first.starts_with("THE BRIEF") && first.contains("isn't on this computer"), "{first}");
-    assert!(first.contains("Craft Anything asked you: Make a notes app.") && first.contains("You answered: Built it with a sidebar."), "{first}");
+    assert!(first.contains("Orochi Labs asked you: Make a notes app.") && first.contains("You answered: Built it with a sidebar."), "{first}");
     // Without a kept conversation, the last summary stands in for it.
     let bare = resumed_elsewhere("THE BRIEF", "Last summary.", None);
     assert!(bare.contains("Last summary.") && !bare.contains("as the project kept it"), "{bare}");
@@ -6189,7 +6189,7 @@ fn build_detach_and_api_chat_keep_build_investigations_isolated() {
     );
 
     // 3. An explicit non-detached API chat (`detach_workspace_investigation: false`, as used by
-    //    `craft-anything-cli --project <B>/investigation.cany chat`) keeps B attached and writes
+    //    `orochi-labs-cli --project <B>/investigation.cany chat`) keeps B attached and writes
     //    its journal entry into B.
     let project_b = Project::open(&ws_b.investigation_dir()).or_else(|_| Project::create(&ws_b.investigation_dir(), "ProjectB", Purpose::default())).unwrap();
     app.session().open_project(project_b).unwrap();

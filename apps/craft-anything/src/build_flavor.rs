@@ -1,18 +1,18 @@
-//! Build-time channel and `craft-nightly` profile specification for Craft Anything.
+//! Build-time channel and `craft-nightly` profile specification for Orochi Labs.
 
 use craft_nightly::AppProfileSpec;
 pub use craft_nightly::BuildFlavor;
 use std::path::PathBuf;
 
-pub const APP_ID: &str = "craft-anything";
+pub const APP_ID: &str = "orochi-labs";
 
 pub const COMPILED: BuildFlavor = if cfg!(craft_anything_nightly_v1) { BuildFlavor::NightlyV1 } else { BuildFlavor::Stable };
 
 pub fn profile_spec() -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
-        display_name: "Craft Anything",
-        stable_dir_names: &["craft-anything"],
+        display_name: "Orochi Labs",
+        stable_dir_names: &["orochi-labs"],
         stable_package_id: "ai.storyteller.craft-anything",
         nightly_package_id: "ai.storyteller.craft-anything.nightly",
         profile_root_env: None,
@@ -31,7 +31,7 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
             if let Some(base) = std::env::var_os(key).filter(|v| !v.is_empty()) {
                 let path = PathBuf::from(base);
                 if path.is_absolute() {
-                    roots.push(path.join("ArtCraft").join("Craft Anything"));
+                    roots.push(path.join("ArtCraft").join("Orochi Labs"));
                 }
             }
         }
@@ -52,14 +52,14 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/Craft Anything.app")];
+        let mut roots = vec![PathBuf::from("/Applications/Orochi Labs.app")];
         if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
             let path = PathBuf::from(home);
             if path.is_absolute() {
                 let library = path.join("Library");
                 roots.push(library.join("Preferences/ai.storyteller.craft-anything.plist"));
                 roots.push(library.join("Saved Application State/ai.storyteller.craft-anything.savedState"));
-                roots.push(path.join("Applications/Craft Anything.app"));
+                roots.push(path.join("Applications/Orochi Labs.app"));
             }
         }
         roots
@@ -178,7 +178,7 @@ mod tests {
         assert_eq!(nightly_flatpak_id(spec.app_id), "ai.storyteller.craft_anything.nightly");
         assert!(spec.forbidden_env_vars.contains(&"CRAFT_ANYTHING_CONFIG_DIR"));
         assert!(spec.portable_markers.contains(&"portable.txt"));
-        assert!(spec.stable_dir_names.contains(&"craft-anything"));
+        assert!(spec.stable_dir_names.contains(&"orochi-labs"));
 
         let tmp = tempfile::tempdir().unwrap();
         let root = std::fs::canonicalize(tmp.path()).unwrap();

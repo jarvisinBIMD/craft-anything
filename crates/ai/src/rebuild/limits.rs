@@ -122,7 +122,7 @@ pub(super) fn telling(owed: LimitsToTell, f: &Facts, auto_mode: bool, ask_new: b
     let limits = limits_words(f);
     if limits.is_empty() {
         return Telling::Line(format!(
-            "Craft Anything doesn't bill this builder to an API key or limit its commands, so neither build limit holds it. {WHERE_TO_CHANGE} shows both."
+            "Orochi Labs doesn't bill this builder to an API key or limit its commands, so neither build limit holds it. {WHERE_TO_CHANGE} shows both."
         ));
     }
     let command_now = format!(

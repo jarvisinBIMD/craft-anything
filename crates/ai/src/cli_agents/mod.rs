@@ -38,7 +38,7 @@ use std::sync::{Arc, OnceLock, PoisonError};
 use std::time::Duration;
 
 /// Name our MCP server is registered under.
-pub const MCP_NAME: &str = "craft-anything";
+pub const MCP_NAME: &str = "orochi-labs";
 
 /// Known agent CLIs: (agent id, program, display name).
 pub const KNOWN: &[(&str, &str, &str)] = &[
@@ -445,13 +445,13 @@ pub struct McpCommand {
 }
 
 impl McpCommand {
-    /// Our installed CLI (`craft-anything-cli mcp [--project <dir>] [--inbox <dir>]`). Remote runs
+    /// Our installed CLI (`orochi-labs-cli mcp [--project <dir>] [--inbox <dir>]`). Remote runs
     /// use the name on the remote PATH and have no local project or inbox.
     pub fn local_or_remote(remote: bool, project: Option<PathBuf>, inbox: Option<PathBuf>) -> McpCommand {
         let command = if remote {
-            "craft-anything-cli".to_string()
+            "orochi-labs-cli".to_string()
         } else {
-            craft_anything_platform::self_cli_path().map(|p| p.display().to_string()).unwrap_or_else(|| "craft-anything-cli".to_string())
+            craft_anything_platform::self_cli_path().map(|p| p.display().to_string()).unwrap_or_else(|| "orochi-labs-cli".to_string())
         };
         let mut args = vec!["mcp".to_string()];
         if let Some(p) = project.filter(|_| !remote) {
@@ -467,18 +467,18 @@ impl McpCommand {
     }
 }
 
-/// Whether the `craft-anything-cli` a builder's tool server runs from (None: there isn't one) can
+/// Whether the `orochi-labs-cli` a builder's tool server runs from (None: there isn't one) can
 /// start. Without it Claude Code stops at its first approval with a stack trace (#91). A check
 /// that ran out of time says nothing about the program, so the build goes ahead. Stopping the
 /// build ends the check, as `ErrorCode::Cancelled`.
 pub fn cli_can_start(cli: Option<&Path>, stop: &CancelToken) -> Result<(), ToolError> {
-    const REINSTALL: &str = "Install the latest Craft Anything again: it keeps this helper next to the app. If you built the app yourself, run `cargo build -p craft-anything-cli` too.";
+    const REINSTALL: &str = "Install the latest Orochi Labs again: it keeps this helper next to the app. If you built the app yourself, run `cargo build -p orochi-labs-cli` too.";
     let Some(cli) = cli else {
-        return Err(ToolError::new(ErrorCode::EngineMissing, "Craft Anything's helper program (craft-anything-cli) is missing, so the builder can't start.")
+        return Err(ToolError::new(ErrorCode::EngineMissing, "Orochi Labs's helper program (orochi-labs-cli) is missing, so the builder can't start.")
             .with_remediation(REINSTALL));
     };
     let failed = |why: String| {
-        ToolError::new(ErrorCode::EngineMissing, format!("Craft Anything's helper program at {} wouldn't start: {why}", cli.display()))
+        ToolError::new(ErrorCode::EngineMissing, format!("Orochi Labs's helper program at {} wouldn't start: {why}", cli.display()))
             .with_remediation(REINSTALL)
     };
     let stop = stop.clone();
@@ -785,7 +785,7 @@ pub(crate) fn claude_code_failure_in(why: &str, folder: Option<&Path>) -> (Strin
     (format!("Claude Code stopped: {why}"), sign_in_hint_in(why, adapters::in_flatpak(), folder))
 }
 
-/// Variables a Claude Code session sets for its own child processes. When Craft Anything itself
+/// Variables a Claude Code session sets for its own child processes. When Orochi Labs itself
 /// runs inside such a session, they'd make the person's `claude` act as part of that session
 /// instead of as their own install, so they're removed. The person's own settings (provider
 /// choice `CLAUDE_CODE_USE_*`, `CLAUDE_CONFIG_DIR`, `ANTHROPIC_*`) are kept.
@@ -1483,7 +1483,7 @@ fn run_cli(spec: &CliSpec, text: &str, retry: bool, tx: &Sender<AgentEvent>, sto
     };
     let _ =
         tx.send(AgentEvent::Status { text: format!("Asking {}{}…", display_for(&agent), remote.as_ref().map(|h| format!(" on {h}")).unwrap_or_default()) });
-    // Sessions earlier turns left behind when Craft Anything was killed mid-turn (#1115). Off this
+    // Sessions earlier turns left behind when Orochi Labs was killed mid-turn (#1115). Off this
     // thread: a delete over SSH may wait on a host that's away.
     let records = spec.logs.as_deref().map(unfinished::dir_in);
     if let Some(dir) = records.clone() {
@@ -1632,7 +1632,7 @@ fn run_cli(spec: &CliSpec, text: &str, retry: bool, tx: &Sender<AgentEvent>, sto
                 Ok(out) => (Some(out), None),
                 Err(e) => (None, Some(e.message.as_str())),
             };
-            if let Some(path) = shown.save_with(&agent, out, Some("Craft Anything's tools did not start."), error).0 {
+            if let Some(path) = shown.save_with(&agent, out, Some("Orochi Labs's tools did not start."), error).0 {
                 let _ = tx.send(AgentEvent::Status { text: format!("The details are in {}", path.display()) });
             }
         }
@@ -2278,7 +2278,7 @@ mod tests {
     #[test]
     fn failed_craft_tool_server_is_reported_from_its_init_status() {
         let mut p = StreamParser::new(adapter_for("claude-code"));
-        let events = p.line(r#"{"type":"system","subtype":"init","session_id":"cannot-build","mcp_servers":[{"name":"craft-anything","status":"failed"}]}"#);
+        let events = p.line(r#"{"type":"system","subtype":"init","session_id":"cannot-build","mcp_servers":[{"name":"orochi-labs","status":"failed"}]}"#);
         assert!(
             events.iter().any(|e| matches!(e, AgentEvent::Error { message, .. } if message.contains("tools") && message.contains("start"))),
             "a failed required tool server must end the turn with an actionable error: {events:?}"
@@ -2290,12 +2290,12 @@ mod tests {
     fn optional_or_pending_mcp_servers_do_not_block_the_builder() {
         for status in ["connected", "pending"] {
             let mut p = StreamParser::new(adapter_for("claude-code"));
-            let init = json!({"type":"system","subtype":"init","mcp_servers":[{"name":"craft-anything","status":status},{"name":"optional-service","status":"failed"}]});
+            let init = json!({"type":"system","subtype":"init","mcp_servers":[{"name":"orochi-labs","status":status},{"name":"optional-service","status":"failed"}]});
             assert!(p.line(&init.to_string()).is_empty());
             assert!(p.failure.is_none());
         }
         let mut p = StreamParser::new(adapter_for("claude-code"));
-        assert!(!p.line(r#"{"type":"system","subtype":"init","mcp_servers":[{"name":"craft-anything","status":"needs-auth"}]}"#).is_empty());
+        assert!(!p.line(r#"{"type":"system","subtype":"init","mcp_servers":[{"name":"orochi-labs","status":"needs-auth"}]}"#).is_empty());
         assert_eq!(p.failure, Some(TurnFailure::new(FailureKind::ToolsUnavailable)));
     }
 
@@ -2482,7 +2482,7 @@ mod tests {
                 assert!(adapter.check_native_options(&options, None).is_ok());
             }
         }
-        let mcp = McpCommand { command: "craft-anything-cli".into(), args: vec![], notes: None };
+        let mcp = McpCommand { command: "orochi-labs-cli".into(), args: vec![], notes: None };
         assert!(adapter.mcp_env(&mcp, Access::Build).unwrap().is_some());
     }
 
@@ -2730,7 +2730,7 @@ mod tests {
     }
 
     fn mcp() -> McpCommand {
-        McpCommand { command: "/opt/ca/craft-anything-cli".into(), args: vec!["mcp".into(), "--project".into(), "/p/x.cany".into()], notes: None }
+        McpCommand { command: "/opt/ca/orochi-labs-cli".into(), args: vec!["mcp".into(), "--project".into(), "/p/x.cany".into()], notes: None }
     }
 
     #[test]
@@ -2773,7 +2773,7 @@ mod tests {
         let q2 = build_args(adapter_for("claude-code").as_ref(), &custom, "q", "PRE", &mcp(), Some("s1"), Access::Question);
         assert_eq!(q2[q2.iter().position(|x| x == "--model").unwrap() + 1], "my-custom-model");
         let cfg: Value = serde_json::from_str(&a[pos("--mcp-config") + 1]).unwrap();
-        assert_eq!(cfg["mcpServers"]["craft-anything"]["args"][0], "mcp");
+        assert_eq!(cfg["mcpServers"]["orochi-labs"]["args"][0], "mcp");
         // variadic flags come last: nothing after them is read as one of their values
         assert!(pos("--mcp-config") > pos("--resume"));
     }
@@ -2799,7 +2799,7 @@ mod tests {
     #[test]
     fn a_codex_tool_refused_for_approval_explains_the_way_out() {
         let mut p = StreamParser::new(adapter_for("codex"));
-        let line = r#"{"type":"item.completed","item":{"id":"i1","type":"mcp_tool_call","server":"craft-anything","tool":"rebuild_start","status":"failed","result":null,"error":{"message":"tool rebuild_start requires approval, but approval policy is never"}}}"#;
+        let line = r#"{"type":"item.completed","item":{"id":"i1","type":"mcp_tool_call","server":"orochi-labs","tool":"rebuild_start","status":"failed","result":null,"error":{"message":"tool rebuild_start requires approval, but approval policy is never"}}}"#;
         let v: Value = serde_json::from_str(line).unwrap();
         let events = adapter_for("codex").parse(&mut p, &v);
         let text = format!("{events:?}");
@@ -2816,7 +2816,7 @@ mod tests {
         assert!(hint.len() <= 200, "the feed keeps 200 characters: {} in {hint}", hint.len());
         // Another server's refusal keeps Codex's words: our setup can't fix it.
         let mut p = StreamParser::new(adapter_for("codex"));
-        let theirs = line.replace("craft-anything", "other-server");
+        let theirs = line.replace("orochi-labs", "other-server");
         let text = format!("{:?}", adapter_for("codex").parse(&mut p, &serde_json::from_str::<Value>(&theirs).unwrap()));
         assert!(text.contains("approval policy is never") && !text.contains("setup --client codex"), "{text}");
         let mut p = StreamParser::new(adapter_for("codex"));
@@ -2838,7 +2838,7 @@ mod tests {
     #[test]
     fn the_codex_approval_hint_extends_the_inline_tools_table() {
         let generated =
-            "[mcp_servers.craft-anything]\ncommand = \"craft-anything-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" } }\n";
+            "[mcp_servers.craft-anything]\ncommand = \"orochi-labs-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" } }\n";
         let dotted = format!("{generated}\n[mcp_servers.craft-anything.tools.build_command_run]\napproval_mode = \"approve\"\n");
         assert!(toml::from_str::<toml::Value>(&dotted).is_err(), "the old guidance cannot extend an inline table");
 
@@ -2846,11 +2846,11 @@ mod tests {
         let hint = adapters::codex_tool_text(&item, "build_command_run", true);
         assert!(hint.contains("build_command_run = { approval_mode = \"approve\" }"), "{hint}");
 
-        let inline = "[mcp_servers.craft-anything]\ncommand = \"craft-anything-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" }, build_command_run = { approval_mode = \"approve\" } }\n";
+        let inline = "[mcp_servers.craft-anything]\ncommand = \"orochi-labs-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" }, build_command_run = { approval_mode = \"approve\" } }\n";
         let doc: toml::Value = toml::from_str(inline).unwrap();
         let approved = |doc: &toml::Value| {
             doc.get("mcp_servers")
-                .and_then(|v| v.get("craft-anything"))
+                .and_then(|v| v.get("orochi-labs"))
                 .and_then(|v| v.get("tools"))
                 .and_then(|v| v.get("build_command_run"))
                 .and_then(|v| v.get("approval_mode"))
@@ -2875,7 +2875,7 @@ mod tests {
         assert_eq!(skip(&a), 1);
         let o = BackendOptions { args: vec!["--skip-git-repo-check".into()], ..Default::default() };
         assert_eq!(skip(&build_args(adapter_for("codex").as_ref(), &o, "q", "P:", &mcp(), None, Access::Build)), 1);
-        assert!(a.contains(&"mcp_servers.craft-anything.command=\"/opt/ca/craft-anything-cli\"".to_string()));
+        assert!(a.contains(&"mcp_servers.craft-anything.command=\"/opt/ca/orochi-labs-cli\"".to_string()));
         // #538: Codex doesn't refresh its callable tools after enable_toolset, so list all permitted
         // tools from startup. Clean room still filters what the server lists and allows.
         assert!(a.contains(&"mcp_servers.craft-anything.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
@@ -2920,7 +2920,7 @@ mod tests {
         assert_eq!(&a[..2], &["exec".to_string(), "--json".to_string()]);
         assert!(a.contains(&"--skip-git-repo-check".to_string()));
         assert!(a.windows(2).any(|w| w[0] == "--sandbox" && w[1] == "workspace-write"));
-        assert!(a.contains(&"mcp_servers.craft-anything.command=\"/opt/ca/craft-anything-cli\"".to_string()));
+        assert!(a.contains(&"mcp_servers.craft-anything.command=\"/opt/ca/orochi-labs-cli\"".to_string()));
         assert!(a.contains(&"mcp_servers.craft-anything.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
     }
 
@@ -3129,7 +3129,7 @@ mod tests {
         let settings: serde_json::Value = serde_json::from_str(&b[b.iter().position(|x| x == "--settings").unwrap() + 1]).unwrap();
         let hook = &settings["hooks"]["PostToolUse"][0];
         assert_eq!(hook["matcher"], "*");
-        assert_eq!(hook["hooks"][0]["command"], "\"/opt/ca/craft-anything-cli\" builder-notes \"C:/p/inbox/notes\"");
+        assert_eq!(hook["hooks"][0]["command"], "\"/opt/ca/orochi-labs-cli\" builder-notes \"C:/p/inbox/notes\"");
         let no_hook = build_args(adapter_for("claude-code").as_ref(), &BackendOptions::default(), "q", "PRE", &local, None, Access::Analyse);
         assert!(!no_hook.contains(&"--settings".to_string()));
         assert!(McpCommand::local_or_remote(true, None, Some(PathBuf::from("/p/inbox"))).notes.is_none(), "a remote builder can't reach this computer's files");
@@ -3317,7 +3317,7 @@ mod tests {
         let config = tempfile::tempdir().unwrap();
         let id = "0e4a6b1c-1111-4222-8333-944455556666";
         let saved = format!("{{\"type\":\"user\",\"sessionId\":\"{id}\",\"message\":{{\"content\":\"Make a notes app.\"}}}}\n");
-        let cwd = Path::new("/home/someone/Craft Anything/notes.app");
+        let cwd = Path::new("/home/someone/Orochi Labs/notes.app");
         assert!(adapters::claude_restore(config.path(), id, saved.as_bytes(), cwd).unwrap());
         let put = config.path().join("projects").join("-home-someone-Craft-Anything-notes-app").join(format!("{id}.jsonl"));
         assert_eq!(std::fs::read_to_string(&put).unwrap(), saved);
@@ -3354,7 +3354,7 @@ mod tests {
         let all = adapters::claude_handoff(&saved, 10_000).unwrap();
         assert_eq!(
             all,
-            "Craft Anything asked you: Make a notes app.\n\nYou answered: Built a notes app with a sidebar.\n\nCraft Anything asked you: The person asks: \"make it blue\"\n\nYou answered: Made it blue."
+            "Orochi Labs asked you: Make a notes app.\n\nYou answered: Built a notes app with a sidebar.\n\nOrochi Labs asked you: The person asks: \"make it blue\"\n\nYou answered: Made it blue."
         );
         // Short of room, the newest is kept.
         let short = adapters::claude_handoff(&saved, 80).unwrap();
@@ -3374,7 +3374,7 @@ mod tests {
         let mut ev = Vec::new();
         for l in [
             json!({"type":"thread.started","thread_id":"th"}),
-            json!({"type":"item.started","item":{"id":"i1","type":"mcp_tool_call","server":"craft-anything","tool":"core_target_open","arguments":{"path":"/bin/ls"}}}),
+            json!({"type":"item.started","item":{"id":"i1","type":"mcp_tool_call","server":"orochi-labs","tool":"core_target_open","arguments":{"path":"/bin/ls"}}}),
             json!({"type":"item.completed","item":{"id":"i1","type":"mcp_tool_call","tool":"core_target_open","status":"completed","result":{"ok":true}}}),
             json!({"type":"item.completed","item":{"id":"i2","type":"agent_message","text":"It lists files."}}),
             json!({"type":"turn.completed","usage":{"input_tokens":3,"output_tokens":4}}),
@@ -4089,11 +4089,11 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
     fn a_missing_or_broken_helper_is_said_plainly() {
         let stop = CancelToken::default();
         let none = cli_can_start(None, &stop).unwrap_err();
-        assert!(none.message.contains("craft-anything-cli") && none.message.contains("missing"), "{none:?}");
+        assert!(none.message.contains("orochi-labs-cli") && none.message.contains("missing"), "{none:?}");
         assert!(none.remediation.as_deref().is_some_and(|r| r.contains("Install the latest")), "{none:?}");
 
         let dir = tempfile::tempdir().unwrap();
-        let gone = cli_can_start(Some(&dir.path().join("craft-anything-cli")), &stop).unwrap_err();
+        let gone = cli_can_start(Some(&dir.path().join("orochi-labs-cli")), &stop).unwrap_err();
         assert!(gone.message.contains("wouldn't start"), "{gone:?}");
         assert!(gone.remediation.is_some());
     }
@@ -4350,7 +4350,7 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
         assert!(acp_for(&spec).is_some());
     }
 
-    /// A remote host runs whichever craft-anything-cli it has, of any release. Every release, from
+    /// A remote host runs whichever orochi-labs-cli it has, of any release. Every release, from
     /// 0.1.0 on, knows the global `--deep` and `--clean-room` and applies them in `mcp`, and has
     /// `mcp --all-tools`, so a remote tool server gets only those (adapters add nothing else, Codex
     /// only `--all-tools`). A flag outside them needs the remote CLI checked first, or an older one
@@ -4374,7 +4374,7 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
                 spec.builder = builder.then(|| Builder { investigation: Some(PathBuf::from("/p/investigation")), inbox: PathBuf::from("/p/inbox") });
                 spec.targets = vec![TargetContext { path: PathBuf::from("/p/original.bin"), sha256: "0".repeat(64), kind: TargetKind::Elf, raw: None }];
                 let mcp = mcp_for(&spec, true);
-                assert_eq!(mcp.command, "craft-anything-cli", "the remote PATH's");
+                assert_eq!(mcp.command, "orochi-labs-cli", "the remote PATH's");
                 assert!(mcp.args.iter().all(|a| ["mcp", "--deep", "--clean-room", "--all-tools"].contains(&a.as_str())), "{deep} {builder}: {:?}", mcp.args);
                 assert!(mcp.args.contains(&if deep { "--deep" } else { "--clean-room" }.to_string()), "the run's mode, whatever the remote settings say");
             }
@@ -4411,11 +4411,11 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
             .unwrap();
         assert_eq!(out.code, Some(127));
         let err = adapters::remote_failure("build-box", &out);
-        assert!(err.message.contains("craft-anything-cli wasn't found on build-box"), "{}", err.message);
+        assert!(err.message.contains("orochi-labs-cli wasn't found on build-box"), "{}", err.message);
         assert!(err.remediation.unwrap_or_default().contains("PATH"));
     }
 
-    /// Claude Code and Codex hand a remote host's own craft-anything-cli the tool server, so a build
+    /// Claude Code and Codex hand a remote host's own orochi-labs-cli the tool server, so a build
     /// over SSH asks the host for it first, as one here checks this computer's.
     #[cfg(unix)]
     #[test]

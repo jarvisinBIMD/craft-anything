@@ -381,7 +381,7 @@ the same variable, lost its own provider settings, and failed with "unsupported 
 `config.toml` and restore it after the run instead, and leave the agent's environment as it is.
 
 **A renamed CLI can't start the builder's tools.** To keep a live run's binary from being locked, it
-was copied as `cli-r25.exe`; the CLI finds itself by name (`craft-anything-cli`) to start the
+was copied as `cli-r25.exe`; the CLI finds itself by name (`orochi-labs-cli`) to start the
 builder's MCP server, so Claude Code saw no tools and stopped. Copy it under its own name into a
 folder of its own.
 It happened again in a release: the macOS app bundle had only `craft-anything`, with the CLI in
@@ -1319,7 +1319,7 @@ relative delete after each mover, and each spelling of `cd` and of the delete co
 picture to read) only with `resolve` and `inside`, which compare text: a link inside app/ led out
 of it, `Reference/x.png` reached the project's `reference/` on macOS and Windows, and Windows reads
 `reference./`, `x.png:stream` and `REFERE~1` as other spellings of a name. For a path a builder or
-agent gives, also compare real paths (`real_path`, `really_inside`), compare Craft Anything's own
+agent gives, also compare real paths (`real_path`, `really_inside`), compare Orochi Labs's own
 names ignoring case, and refuse parts that end in a dot or space, contain `:` or look like a short
 name, on every system.
 
@@ -1387,7 +1387,7 @@ normalize at the provider boundary; test serialized requests for known and unkno
 
 **A coding agent's own CLI could leave its run's Clean room.** The app gave an agent's tool server
 the run's mode, but `CRAFT_ANYTHING_AGENT` only said "an agent", so the agent could run
-`craft-anything-cli --deep` itself (or `mcp --deep`) and read the original. A mode the person
+`orochi-labs-cli --deep` itself (or `mcp --deep`) and read the original. A mode the person
 chose must travel with everything the agent can start: the variable carries the run's mode, the
 CLI decides it in one place (`cli_run_mode`), and an unknown value takes the strict side. Test
 the flag before and after the tool name, `mcp`, and an older app's value. This holds only for a

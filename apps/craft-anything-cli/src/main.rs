@@ -1,4 +1,4 @@
-//! `craft-anything-cli`: every tool as a subcommand, the MCP server, setup, doctor and headless chat.
+//! `orochi-labs-cli`: every tool as a subcommand, the MCP server, setup, doctor and headless chat.
 //!
 //! Exit codes: 0 success, 1 the operation failed (a structured error is printed), 2 usage error,
 //! 130 interrupted.
@@ -27,8 +27,8 @@ pub static INTERRUPTED: AtomicBool = AtomicBool::new(false);
 static DEEP_REFUSAL_SAID: AtomicBool = AtomicBool::new(false);
 
 #[derive(Debug, Parser)]
-#[command(name = "craft-anything-cli", version, about = "Craft Anything on the command line: every tool, the MCP server, setup and doctor.")]
-#[command(after_help = "Every tool is also a subcommand: `craft-anything-cli commands` lists them, `craft-anything-cli <tool> --help` shows its options.\n\
+#[command(name = "orochi-labs-cli", version, about = "Orochi Labs on the command line: every tool, the MCP server, setup and doctor.")]
+#[command(after_help = "Every tool is also a subcommand: `orochi-labs-cli commands` lists them, `orochi-labs-cli <tool> --help` shows its options.\n\
 When a tool has its own --format option (core-target-open, ...), --format after the tool name goes to the tool; pick the output with --output-format (or --format before the tool name). `report` has no format option of its own: use `report --html` for HTML.")]
 pub struct Cli {
     /// Output format. `--output-format` always means this, even after a tool that has its own `--format`.
@@ -71,18 +71,18 @@ pub enum Command {
         #[arg(long)]
         allow_capture: bool,
         /// A folder where questions and approvals for the person are posted (`core_person_ask`,
-        /// `core_action_approve`); the Craft Anything app answers them.
+        /// `core_action_approve`); the Orochi Labs app answers them.
         #[arg(long)]
         inbox: Option<PathBuf>,
         /// Target metadata from the desktop (JSON); repeat for each target, active target last.
         #[arg(long = "target")]
         targets: Vec<String>,
     },
-    /// Connect Craft Anything to your coding-agent apps.
+    /// Connect Orochi Labs to your coding-agent apps.
     Setup(setup_cmd::SetupArgs),
     /// Check the install, registrations, engines, AI backends and the MCP server.
     Doctor(setup_cmd::DoctorArgs),
-    /// Remove Craft Anything's registrations and skill from agent apps.
+    /// Remove Orochi Labs's registrations and skill from agent apps.
     Uninstall(setup_cmd::UninstallArgs),
     /// List every tool.
     Commands,
@@ -118,7 +118,7 @@ pub enum Command {
     /// added while it works (printed as the hook's JSON; nothing when none wait).
     #[command(hide = true)]
     BuilderNotes { dir: PathBuf },
-    /// Run a tool by name: `craft-anything-cli <tool> [path] [--key value] [--json '{..}' | @file.json | -]`.
+    /// Run a tool by name: `orochi-labs-cli <tool> [path] [--key value] [--json '{..}' | @file.json | -]`.
     #[command(external_subcommand)]
     Tool(Vec<String>),
 }
@@ -220,7 +220,7 @@ pub fn make_engine(project: Option<&Path>, deep_for_run: Option<bool>) -> Result
     let mode = craft_anything_engine::cli_run_mode(std::env::var_os(craft_anything_engine::AGENT_ENV).as_deref(), deep_for_run);
     if mode.deep_refused && !DEEP_REFUSAL_SAID.swap(true, Ordering::SeqCst) {
         eprintln!(
-            "craft-anything-cli: --deep is ignored: a coding agent started by Craft Anything is running this command in a Clean room run, so it stays in Clean room. The person can start a Deep run in the app."
+            "orochi-labs-cli: --deep is ignored: a coding agent started by Orochi Labs is running this command in a Clean room run, so it stays in Clean room. The person can start a Deep run in the app."
         );
     }
     session.deep_for_run = mode.deep_for_run;
@@ -247,7 +247,7 @@ pub fn call_options(cli: &Cli, cancel: &CancelToken) -> CallOptions<'static> {
     CallOptions::new(caller()).with_consent(consent).with_cancel(cancel.clone())
 }
 
-/// The person, unless a coding agent Craft Anything started is running this CLI (it then calls
+/// The person, unless a coding agent Orochi Labs started is running this CLI (it then calls
 /// tools as an agent, which can't loosen a project's approvals).
 fn caller() -> Caller {
     if std::env::var_os(craft_anything_engine::AGENT_ENV).is_some() { Caller::Agent } else { Caller::Cli }
@@ -259,7 +259,7 @@ fn caller() -> Caller {
 fn allow_run_for(caller: Caller, asked: bool) -> bool {
     if asked && caller == Caller::Agent {
         eprintln!(
-            "craft-anything-cli: --allow-run is ignored: a coding agent started by Craft Anything is running this command, and only the person can allow tools that run code or change this computer. Ask the person to approve it in the app, or to run the command themselves."
+            "orochi-labs-cli: --allow-run is ignored: a coding agent started by Orochi Labs is running this command, and only the person can allow tools that run code or change this computer. Ask the person to approve it in the app, or to run the command themselves."
         );
         return false;
     }
@@ -551,7 +551,7 @@ fn tool(cli: &Cli, args: &[String], f: Format) -> u8 {
         Err(e) => return fail(&e, f),
     };
     let Some(spec) = engine.registry().get(name).copied() else {
-        return usage(&format!("unknown command {name:?}. Run `craft-anything-cli commands` to list tools, or --help for built-in commands."));
+        return usage(&format!("unknown command {name:?}. Run `orochi-labs-cli commands` to list tools, or --help for built-in commands."));
     };
     let schema = engine.registry().input_schema(&spec);
     let tool_has_project = schema.pointer("/properties/project").is_some();
@@ -584,7 +584,7 @@ fn tool(cli: &Cli, args: &[String], f: Format) -> u8 {
     let result = match (&inv.open_path, spec.requires) {
         (Some(path), _) => with_target(&engine, cli, &cancel, path, &inv.open_params, || engine.call(spec.id, inv.params.clone(), call_options(cli, &cancel))),
         (None, Requires::Target) => {
-            return usage(&format!("{} needs a target: craft-anything-cli {} <path> …", spec.cli_name(), spec.cli_name()));
+            return usage(&format!("{} needs a target: orochi-labs-cli {} <path> …", spec.cli_name(), spec.cli_name()));
         }
         (None, _) => engine.call(spec.id, inv.params.clone(), call_options(cli, &cancel)),
     };

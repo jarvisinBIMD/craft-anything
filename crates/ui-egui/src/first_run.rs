@@ -105,7 +105,7 @@ fn welcome(app: &mut CraftApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     ui.add(crate::app_icon(132.0));
     ui.add_space(theme::space::XL);
-    ui.label(theme::heading(tr("Craft Anything"), theme::TITLE));
+    ui.label(theme::heading(tr("Orochi Labs"), theme::TITLE));
     ui.add_space(theme::space::SM);
     ui.label(RichText::new(tr("Find out how any software works, then craft your own.")).size(theme::LEAD).color(t.text_dim));
     ui.add_space(theme::space::XXL);
@@ -307,7 +307,7 @@ fn limits(app: &mut CraftApp, ui: &mut Ui) {
                 Some(c) => limit_note(
                     ui,
                     crate::i18n::trf(
-                        "Craft Anything counts only builds it bills to an API key itself, so {builder}'s builds aren't counted against a spending limit.",
+                        "Orochi Labs counts only builds it bills to an API key itself, so {builder}'s builds aren't counted against a spending limit.",
                         &[("builder", &c.name)],
                     ),
                 ),

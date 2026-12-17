@@ -2,18 +2,18 @@
 //!
 //! **The rule:** a new action in the app (a `CraftApp` method that does something, a button,
 //! a setting) gets a row in [`ACTIONS`] naming its headless counterpart: a tool id (MCP and
-//! `craft-anything-cli <tool-id-in-kebab-case>`) or a built-in CLI command (`rebuild …`). An
+//! `orochi-labs-cli <tool-id-in-kebab-case>`) or a built-in CLI command (`rebuild …`). An
 //! action with no counterpart yet is `Pending`, naming the tool it waits for and the roadmap item;
 //! a pure view action (theme, panels, the palette) is `UiOnly` with the reason.
 //!
 //! The tests check that:
 //! - every tool named here is registered and reachable by its CLI spelling;
-//! - every CLI command and flag named here exists in `apps/craft-anything-cli/src`;
+//! - every CLI command and flag named here exists in `apps/orochi-labs-cli/src`;
 //! - a pending tool that now exists fails the test, so its row is moved to `Tool`;
 //! - every `&mut self` method on `CraftApp` is either a row here or in [`PLUMBING`], so a new
 //!   method can't slip in without a decision.
 //!
-//! **RFC-0052.** This table is Craft Anything's parity report for
+//! **RFC-0052.** This table is Orochi Labs's parity report for
 //! [RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)'s
 //! `headless:` column, which it already carries in another shape. The mapping ([`rfc0052`]):
 //! `Tool` is `yes` (a registered tool, so the CLI and the MCP server both reach it), and so is a
@@ -29,7 +29,7 @@ use std::path::{Path, PathBuf};
 
 /// How a person does the same thing without the app.
 enum Headless {
-    /// Tool ids (MCP, and the CLI as `craft-anything-cli <id-in-kebab-case>`).
+    /// Tool ids (MCP, and the CLI as `orochi-labs-cli <id-in-kebab-case>`).
     Tool(&'static [&'static str]),
     /// A built-in CLI command; `<…>` are arguments, `--flags` must exist.
     Cli(&'static str),
@@ -309,7 +309,7 @@ fn named_tools_exist_and_are_reachable_from_the_cli() {
                 }
                 let cli = id.replace('_', "-");
                 if r.get(&cli).map(|s| s.id) != Some(*id) {
-                    missing.push(format!("{} -> {id}: `craft-anything-cli {cli}` doesn't reach it", act.ui));
+                    missing.push(format!("{} -> {id}: `orochi-labs-cli {cli}` doesn't reach it", act.ui));
                 }
             }
         }
@@ -332,7 +332,7 @@ fn pending_tools_do_not_exist_yet() {
 
 #[test]
 fn named_cli_commands_and_flags_exist() {
-    let cli_src = crate_dir().join("../../apps/craft-anything-cli/src");
+    let cli_src = crate_dir().join("../../apps/orochi-labs-cli/src");
     let text: String = rust_files(&cli_src).iter().map(|f| std::fs::read_to_string(f).unwrap()).collect::<Vec<_>>().join("\n");
     let mut missing = Vec::new();
     for act in ACTIONS {

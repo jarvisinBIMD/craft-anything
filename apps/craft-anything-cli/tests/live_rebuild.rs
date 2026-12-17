@@ -3,7 +3,7 @@
 //! with `CRAFT_E2E=1`:
 //!
 //! ```sh
-//! CRAFT_E2E=1 cargo test -p craft-anything-cli --test live_rebuild -- --nocapture
+//! CRAFT_E2E=1 cargo test -p orochi-labs-cli --test live_rebuild -- --nocapture
 //! ```
 
 use craft_anything_platform::process::Process;
@@ -24,7 +24,7 @@ fn website_clone_reaches_ready_and_looks_alike() {
         return;
     }
     let projects = tempfile::tempdir().unwrap();
-    let out = Process::new(env!("CARGO_BIN_EXE_craft-anything-cli"))
+    let out = Process::new(env!("CARGO_BIN_EXE_orochi-labs-cli"))
         .args(["rebuild", "https://example.com", "Clone this website", "--rounds", "1", "--unattended", "--format", "text"])
         .arg("--projects-dir")
         .arg(projects.path())

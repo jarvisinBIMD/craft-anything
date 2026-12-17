@@ -740,7 +740,7 @@ const LEAVING_REFRESH_WAIT: Duration = Duration::from_secs(2);
 
 /// Said when a coding agent on an API key that takes no cap of its own starts a build (R5.3).
 /// Said when a coding agent runs over SSH on a project with a spending limit (R5.3).
-const REMOTE_UNHELD: &str = "This builder runs on another computer over SSH, where Craft Anything doesn't check whether it uses an API key, so this project's spending limit doesn't hold it.";
+const REMOTE_UNHELD: &str = "This builder runs on another computer over SSH, where Orochi Labs doesn't check whether it uses an API key, so this project's spending limit doesn't hold it.";
 
 const BETWEEN_TURNS: &str = "This builder uses an API key, so what it reports spending counts against this project's spending limit. It is checked between the builder's turns, so one turn may go over the limit.";
 
@@ -1065,7 +1065,7 @@ impl Worker {
             cost_totals: Some(crate::cli_agents::claude_cost::path_in(&config_dir)),
             resume: ws.manifest.agent_session_for_mode(&entry.config.model, deep).map(str::to_string),
             preamble: Some(
-                "You work inside Craft Anything for a person who doesn't code. The message below is your task.
+                "You work inside Orochi Labs for a person who doesn't code. The message below is your task.
 
 "
                 .into(),
@@ -2480,7 +2480,7 @@ fn kept_session(ws: &Workspace) -> Option<String> {
 }
 
 /// What an API-backend builder is told first: its tools differ from an agent app's.
-const API_BUILDER: &str = "Your tools: build_files_list, build_files_search, build_file_read, build_file_write and build_file_edit for the project's files (paths relative to the project folder, e.g. app/src/main.rs), and build_command_run for commands, which run in app/ (never start dev servers or watchers). Where the steps below mention Read, Write, Edit or Bash, use these. For the checklist step use build_checklist (the same shape as TodoWrite: todos with content, activeForm and status) and call it again as you go. Ask the person with core_person_ask only when a choice really changes the result. Other Craft Anything tools are available too; enable a toolset with enable_toolset when you need it. rebuild_check isn't available in this loop: Craft Anything checks your build after each turn instead.";
+const API_BUILDER: &str = "Your tools: build_files_list, build_files_search, build_file_read, build_file_write and build_file_edit for the project's files (paths relative to the project folder, e.g. app/src/main.rs), and build_command_run for commands, which run in app/ (never start dev servers or watchers). Where the steps below mention Read, Write, Edit or Bash, use these. For the checklist step use build_checklist (the same shape as TodoWrite: todos with content, activeForm and status) and call it again as you go. Ask the person with core_person_ask only when a choice really changes the result. Other Orochi Labs tools are available too; enable a toolset with enable_toolset when you need it. rebuild_check isn't available in this loop: Orochi Labs checks your build after each turn instead.";
 
 /// Added to the API loop's note for a builder that can't look at pictures.
 const BLIND_BUILDER: &str = " You can't look at pictures: use capture/README.md, capture/capture.json and the evidence instead.";
@@ -2530,7 +2530,7 @@ pub fn builder_backend(cfg: &crate::AiConfig, named: Option<&str>) -> Result<cra
     if let Some(n) = named {
         let Some(entry) = cfg.get(n) else {
             return Err(
-                ToolError::invalid(format!("No AI backend named {n:?}")).with_remediation("See `craft-anything-cli ai list`, or add one in Settings → AI.")
+                ToolError::invalid(format!("No AI backend named {n:?}")).with_remediation("See `orochi-labs-cli ai list`, or add one in Settings → AI.")
             );
         };
         if !entry.config.enabled {

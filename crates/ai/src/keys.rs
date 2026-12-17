@@ -16,7 +16,7 @@ pub const NO_KEYCHAIN_ENV: &str = "CRAFT_ANYTHING_NO_KEYCHAIN";
 /// The keychain can block (a locked desktop keyring); never wait longer than this.
 const KEYCHAIN_TIMEOUT: Duration = Duration::from_secs(3);
 
-const FILE_HEADER: &str = "# Craft Anything AI keys: FALLBACK STORE.\n# These keys are here because no OS keychain was available when they were saved.\n# This file is readable only by you (0600). Delete a line to forget a key.\n";
+const FILE_HEADER: &str = "# Orochi Labs AI keys: FALLBACK STORE.\n# These keys are here because no OS keychain was available when they were saved.\n# This file is readable only by you (0600). Delete a line to forget a key.\n";
 
 /// Serializes every fallback-file read-modify-write, across backend names: two saves for different
 /// backends must not read the file together and overwrite each other's entry.
@@ -490,7 +490,7 @@ mod tests {
         assert_eq!(s.set("Claude", "sk-test").unwrap(), "file");
         assert_eq!(s.get("Claude").as_deref(), Some("sk-test"));
         let text = std::fs::read_to_string(dir.path().join("ai-keys.toml")).unwrap();
-        assert!(text.starts_with("# Craft Anything AI keys: FALLBACK STORE."));
+        assert!(text.starts_with("# Orochi Labs AI keys: FALLBACK STORE."));
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;
