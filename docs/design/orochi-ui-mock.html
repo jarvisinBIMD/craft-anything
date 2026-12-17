@@ -76,7 +76,7 @@ h1{font-size:30px;margin:6px 0 4px;letter-spacing:-.4px}
 .card{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);border-radius:var(--r);padding:18px}
 .step{display:flex;align-items:center;gap:10px;margin:2px 0 12px;font-weight:600;font-size:16px}
 .num{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:13px;color:var(--dim)}
-.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 .opts.two{grid-template-columns:1fr 1fr}
 .opt{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:var(--r2);border:1px solid var(--line);background:var(--glass);min-height:58px}
 .opt:hover{border-color:var(--line2)}
@@ -322,7 +322,7 @@ function homeHtml() {
     <div class="row" style="margin-bottom:6px"><select class="in" id="altproj" style="max-width:520px">${S.altProjects.map(p => `<option ${p===S.altProject?'selected':''}>${esc(p)}</option>`).join('')}</select><button class="btn" id="altrefresh" title="Read the project list from Altair again">${ico('refresh')} Refresh</button></div>
     <p class="hint" style="margin:0 0 20px">The list is read from Altair's open projects. Orochi Labs works inside the one you pick.</p>
     <div class="step"><span class="num">2</span> What do you want to recreate?</div>
-    <div class="opts">${o('web','globe','A website')}${o('app','app','An app or game')}${o('none','spark','Nothing, start fresh')}</div>
+    <div class="opts">${o('web','globe','A website')}${o('app','app','An app or game')}</div>
     ${m.type === 'web' ? `<label class="f">Type the website's address:</label><input class="in" id="url" value="${esc(m.url)}" style="max-width:520px">` : ''}
     ${m.type === 'app' ? `<label class="f">Choose the path of the app, add-in or game:</label><div class="row"><input class="in" id="url" placeholder="C:\\ProgramData\\Autodesk\\Revit\\Addins\\2024\\MyAddin" value="${esc(m.url)}" style="max-width:520px"><button class="btn" id="pick">${ico('folder')} Browse</button></div><p class="hint">A folder or a file. It does not have to be an .exe: an add-in folder (for example a Revit add-in with its .addin and .dll files) or a game folder works too.</p>` : ''}
     <label class="f" style="margin-top:16px">How closely may Orochi Labs look at it? <span class="hint">For everything you make, like the switch in the title bar.</span></label>
@@ -468,7 +468,7 @@ const nav = (route, pid) => { S.route = route; if (pid) S.pid = pid; render(); }
 function newProject() {
   const m = S.make;
   const name = m.type === 'web' ? m.url.replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'website' : (m.url.split(/[\\/]/).filter(Boolean).pop() || 'New app');
-  const p = { id: 'p' + Date.now(), name, kind: m.type === 'none' ? 'app' : m.type, status: 'Running', feed: [], steps: [0,0,0,0], likeness: 0 };
+  const p = { id: 'p' + Date.now(), name, kind: m.type, status: 'Running', feed: [], steps: [0,0,0,0], likeness: 0 };
   S.projects.unshift(p); S.pid = p.id; S.route = 'project'; render(); runProject(p);
 }
 function wirePanel() {
